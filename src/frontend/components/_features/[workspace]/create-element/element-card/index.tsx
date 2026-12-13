@@ -206,10 +206,6 @@ const ElementCard = (props: ElementCardProps): ReactNode => {
       (protocol.value === 'canopen-slave' && !targetCaps.ethercat)
     return unsupported ? { ...protocol, disabled: true } : protocol
   })
-  // The CANopen master runs where the EtherCAT master does: on a runtime target.
-  const remoteDeviceProtocolOptions = RemoteDeviceProtocolSources.map((protocol) =>
-    protocol.value === 'canopen' && !targetCaps.ethercat ? { ...protocol, disabled: true } : protocol,
-  )
 
   const masterProfile = useModbusMasterProfile()
   const targetHostsModbusMaster = canHostModbusMaster(masterProfile)
@@ -218,7 +214,9 @@ const ElementCard = (props: ElementCardProps): ReactNode => {
     if (protocol.disabled) return protocol
     const unsupported =
       (protocol.value === 'modbus-tcp' && !targetHostsModbusMaster) ||
-      (protocol.value === 'ethercat' && !targetCaps.ethercat)
+      (protocol.value === 'ethercat' && !targetCaps.ethercat) ||
+      // The CANopen master runs where the EtherCAT master does: on a runtime target.
+      (protocol.value === 'canopen' && !targetCaps.ethercat)
     return unsupported ? { ...protocol, disabled: true } : protocol
   })
 

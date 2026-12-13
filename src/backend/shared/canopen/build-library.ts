@@ -50,7 +50,11 @@ export function buildBlockLibrary(inputs: CanopenLibraryInputs, blocks: CanopenB
   const st = compileStlib([{ fileName: 'types.st', source: inputs.typesSt }], options)
   if (!st.success || !isArchive(st.archive)) return { ok: false, errors: st.errors ?? [] }
 
-  const native = compileStlib(blocks, { ...options, dependencies: [st.archive] })
+  const native = compileStlib(blocks, {
+    ...options,
+    name: `${options.name}_blocks`,
+    dependencies: [st.archive],
+  })
   if (!native.success || !isArchive(native.archive)) return { ok: false, errors: native.errors ?? [] }
 
   const archive = st.archive
