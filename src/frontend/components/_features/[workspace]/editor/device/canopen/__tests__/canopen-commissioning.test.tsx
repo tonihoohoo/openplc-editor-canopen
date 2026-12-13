@@ -245,11 +245,11 @@ describe('CANopen device commissioning window', () => {
     await openAndFind()
     await pick('node:127')
     const lss = screen.getByTestId('canopen-com-lss')
-    fireEvent.change(within(lss).getByLabelText('New node ID'), { target: { value: '10' } })
+    fireEvent.change(within(lss).getByLabelText('New node ID'), { target: { value: '010' } })
     fireEvent.click(within(lss).getByTestId('canopen-com-set-id'))
     await settle()
     expect(within(lss).getByTestId('canopen-com-lss-outcome').textContent).toBe('Node 10 is already on the bus.')
-    fireEvent.change(within(lss).getByLabelText('New node ID'), { target: { value: '20' } })
+    fireEvent.change(within(lss).getByLabelText('New node ID'), { target: { value: '020' } })
     fireEvent.click(within(lss).getByTestId('canopen-com-set-id'))
     await settle()
     expect(bus.sent).toContainEqual(

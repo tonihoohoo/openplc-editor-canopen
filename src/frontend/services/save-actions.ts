@@ -7,6 +7,7 @@ import {
   writeHmiFiles,
 } from '@root/middleware/shared/utils/hmi/project-files'
 
+import type { CanopenConfig, CanopenSlaveConfig } from '../../middleware/shared/ports/canopen-types'
 import type { PlatformCapabilities } from '../../middleware/shared/ports/platform-capabilities'
 import type {
   ProjectPort,
@@ -1316,6 +1317,16 @@ export async function reloadFileFromDisk(
   if (!file) {
     // File entry vanished — nothing to revert; treat as success so the modal still closes the tab.
     return { success: true }
+  }
+  // Device editors keep an immutable snapshot before their first unsaved change.
+  const snapshot = file.cleanState as
+    | { canopenConfig?: CanopenConfig; canopenSlaveConfig?: CanopenSlaveConfig }
+    | undefined
+  if (file.type === 'remote-device' && snapshot?.canopenConfig) {
+    return { success: state.projectActions.updateCanopenConfig(fileName, snapshot.canopenConfig).ok }
+  }
+  if (file.type === 'server' && snapshot?.canopenSlaveConfig) {
+    return { success: state.projectActions.updateCanopenSlaveConfig(fileName, snapshot.canopenSlaveConfig).ok }
   }
   if (file.type === 'library-manager') {
     return reloadLibraryManagerFromCleanState(store, fileName)

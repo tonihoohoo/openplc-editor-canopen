@@ -10,6 +10,7 @@ export function registerCanopenDraft(element: Element, commit: () => boolean | v
 }
 export function flushCanopenDraft() {
   if (typeof document === 'undefined' || !document.activeElement) return true
+  if (document.querySelector('[data-canopen-close-decision]')) return false
   const field = document.activeElement
   if (pending.get(field)?.() !== false) return true
   field.scrollIntoView?.({ block: 'nearest' })

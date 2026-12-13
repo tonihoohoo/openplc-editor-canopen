@@ -160,6 +160,7 @@ export const CanopenCommissioningWindow = () => {
                   initiator.current?.focus()
                 }}
                 onInteractOutside={(e) => e.preventDefault()}
+                data-canopen-close-decision=''
                 role='alertdialog'
                 aria-label='Close the window?'
                 className='text-sm text-neutral-850 dark:text-neutral-200'

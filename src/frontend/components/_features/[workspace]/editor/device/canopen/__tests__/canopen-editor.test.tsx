@@ -141,15 +141,15 @@ describe('CanopenEditor', () => {
   it('changes the node ID and moves the predefined COB-IDs with it', async () => {
     await importEds()
     const field = await screen.findByLabelText('Node ID')
-    fireEvent.change(field, { target: { value: '5' } })
+    fireEvent.change(field, { target: { value: '010' } })
     fireEvent.blur(field)
-    expect(config()?.nodes[0].nodeId).toBe(5)
-    expect(config()?.nodes[0].tpdos[0].cobId).toBe(0x185)
+    expect(config()?.nodes[0].nodeId).toBe(10)
+    expect(config()?.nodes[0].tpdos[0].cobId).toBe(0x18a)
 
     fireEvent.change(field, { target: { value: '127' } })
     fireEvent.blur(field)
     expect(screen.getByText('The master uses this node ID.')).toBeTruthy()
-    expect(config()?.nodes[0].nodeId).toBe(5)
+    expect(config()?.nodes[0].nodeId).toBe(10)
   })
 
   it('maps an object into a PDO again, stops exchanging it, removes it and adds it back', async () => {

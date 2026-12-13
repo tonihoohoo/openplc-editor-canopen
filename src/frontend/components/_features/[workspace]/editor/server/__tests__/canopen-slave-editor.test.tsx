@@ -58,6 +58,13 @@ describe('CanopenSlaveEditor', () => {
 
   afterEach(cleanup)
 
+  it('uses decimal node IDs even when padded with zeros', () => {
+    for (const value of ['010', '099', '0100']) {
+      type(screen.getByLabelText('Node ID'), value)
+      expect(config()?.nodeId).toBe(Number(value))
+    }
+  })
+
   it('shows the summary and changes the node ID and the switch', () => {
     expect(screen.getByTestId('canopen-slave-summary').textContent).toBe('can1, 500 kbit/s, node ID 5, 0 objects')
     type(screen.getByLabelText('Node ID'), '9')

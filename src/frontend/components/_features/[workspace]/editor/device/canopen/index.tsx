@@ -261,6 +261,9 @@ const CanopenEditor = () => {
         toast({ title: 'Cannot change the CANopen network', description: result.message, variant: 'fail' })
         return
       }
+      // Preserve the last saved device for the tab's Don't Save action.
+      if (state.files[deviceName]?.saved)
+        state.fileActions.updateFile({ name: deviceName, cleanState: { canopenConfig: current } })
       state.sharedWorkspaceActions.handleFileAndWorkspaceSavedState(deviceName)
     },
     [store, deviceName],

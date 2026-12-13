@@ -307,6 +307,17 @@ const AcceleratorHandler = () => {
     const unsub = accelerator.onCloseTab(() => {
       if (!hasOpenProject(store)) return
       if (!flushCanopenDraft()) return
+      const state = store.getState()
+      const name = state.editor.meta.name
+      if (
+        (state.editor.type === 'plc-remote-device' &&
+          state.project.data.remoteDevices?.some((d) => d.name === name && d.protocol === 'canopen')) ||
+        (state.editor.type === 'plc-server' &&
+          state.project.data.servers?.some((s) => s.name === name && s.protocol === 'canopen-slave'))
+      ) {
+        state.sharedWorkspaceActions.closeFile(name)
+        return
+      }
       removeTab(selectedProjectTreeLeaf.label)
     })
     return unsub

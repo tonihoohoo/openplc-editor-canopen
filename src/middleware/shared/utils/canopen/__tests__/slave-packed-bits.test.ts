@@ -182,7 +182,14 @@ describe('CANopen slave objects packed as 8 bits', () => {
     }
     const pool = buildAddressPool(
       { servers: [server(prev)], pinMapping: undefined },
-      { pinMapping: false, vppIo: false, modbusTcpMaster: false, modbusRtuMaster: false, ethercat: true },
+      {
+        pinMapping: false,
+        vppIo: false,
+        modbusTcpMaster: false,
+        modbusRtuMaster: false,
+        ethercat: false,
+        canopen: true,
+      },
     )
     const next = withObject(prev, 'mode', { iecLocation: '', bits: newSlaveBits() })
     const placed = addressNewSlaveObjects(prev, next, pool)
@@ -213,7 +220,14 @@ describe('CANopen slave objects packed as 8 bits', () => {
           }),
         ],
       },
-      { pinMapping: false, vppIo: false, modbusTcpMaster: false, modbusRtuMaster: false, ethercat: true },
+      {
+        pinMapping: false,
+        vppIo: false,
+        modbusTcpMaster: false,
+        modbusRtuMaster: false,
+        ethercat: false,
+        canopen: true,
+      },
     )
     expect(nextFreeByte(pool, '%IX', new Set())).toBe(2)
     expect(nextFreeByte(pool, '%IX', new Set(['%IX2.7']))).toBe(3)
