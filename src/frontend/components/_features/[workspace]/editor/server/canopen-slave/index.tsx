@@ -220,6 +220,7 @@ const CanopenSlaveEditor = () => {
         toast({ title: 'Cannot change the CANopen slave', description: result.message, variant: 'fail' })
         return
       }
+      state.snapshotActions.pushToHistory(name, { variables: [], body: null, canopenSlaveConfig: current })
       // Preserve the last saved device for the tab's Don't Save action.
       if (state.files[name]?.saved)
         state.fileActions.updateFile({ name: name, cleanState: { canopenSlaveConfig: current } })

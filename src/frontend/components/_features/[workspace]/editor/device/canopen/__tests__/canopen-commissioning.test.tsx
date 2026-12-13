@@ -1,3 +1,4 @@
+import { flushCanopenDraft } from '@root/frontend/services/canopen-draft'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 
 import type { OpenPLCStore } from '@root/frontend/store'
@@ -506,7 +507,9 @@ it('cancels the decision with Escape without closing the service', async () => {
   const close = screen.getByTestId('canopen-com-window-close')
   close.focus()
   fireEvent.click(close)
+  expect(flushCanopenDraft()).toBe(false)
   fireEvent.keyDown(document, { key: 'Escape' })
+  expect(flushCanopenDraft()).toBe(true)
   await settle()
   expect(screen.queryByTestId('canopen-com-close-confirm')).toBeNull()
   expect(bus.sent.some((r) => r.op === 'service_close')).toBe(false)

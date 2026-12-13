@@ -207,6 +207,24 @@ function renameElement(
   return { ok: true as const }
 }
 
+// Restore only the device that owns this history entry. Reuse normal address and alias handling.
+function restoreCanopen(
+  state: SharedRootState,
+  name: string,
+  snapshot: PouHistorySnapshot,
+): PouHistorySnapshot | undefined {
+  if (snapshot.canopenConfig) {
+    const current = state.project.data.remoteDevices?.find((d) => d.name === name)?.canopenConfig
+    if (current && state.projectActions.updateCanopenConfig(name, snapshot.canopenConfig).ok)
+      return { variables: [], body: null, canopenConfig: current }
+  }
+  if (snapshot.canopenSlaveConfig) {
+    const current = state.project.data.servers?.find((d) => d.name === name)?.canopenSlaveConfig
+    if (current && state.projectActions.updateCanopenSlaveConfig(name, snapshot.canopenSlaveConfig).ok)
+      return { variables: [], body: null, canopenSlaveConfig: current }
+  }
+}
+
 const createSharedSlice: StateCreator<SharedRootState, [], [], SharedSlice> = (setState, getState) => ({
   undoRedo: {},
   pendingDatatypeRename: null,
@@ -1042,6 +1060,7 @@ const createSharedSlice: StateCreator<SharedRootState, [], [], SharedSlice> = (s
       getState().consoleActions.clearLogs()
       getState().consoleActions.closeProjectConsole()
       getState().historyActions.clearHistory()
+      setState({ undoRedo: {} })
       getState().searchActions.clearSearch()
       getState().modalActions.closeModal()
       getState().versionControlActions.clearVersionControlState()
@@ -1555,7 +1574,12 @@ const createSharedSlice: StateCreator<SharedRootState, [], [], SharedSlice> = (s
       const dataType = pou ? undefined : state.project.data.dataTypes.find((d) => d.name === pouName)
 
       let currentSnapshot: PouHistorySnapshot
-      if (pou) {
+      if (snapshot.canopenConfig || snapshot.canopenSlaveConfig) {
+        const previous = restoreCanopen(state, pouName, snapshot)
+        if (!previous) return true
+        currentSnapshot = previous
+        if (state.files[pouName]?.saved) state.fileActions.updateFile({ name: pouName, cleanState: previous })
+      } else if (pou) {
         currentSnapshot = {
           variables: pou.interface?.variables ?? [],
           body: pou.body.value,
@@ -1623,7 +1647,12 @@ const createSharedSlice: StateCreator<SharedRootState, [], [], SharedSlice> = (s
       const dataType = pou ? undefined : state.project.data.dataTypes.find((d) => d.name === pouName)
 
       let currentSnapshot: PouHistorySnapshot
-      if (pou) {
+      if (snapshot.canopenConfig || snapshot.canopenSlaveConfig) {
+        const previous = restoreCanopen(state, pouName, snapshot)
+        if (!previous) return true
+        currentSnapshot = previous
+        if (state.files[pouName]?.saved) state.fileActions.updateFile({ name: pouName, cleanState: previous })
+      } else if (pou) {
         currentSnapshot = {
           variables: pou.interface?.variables ?? [],
           body: pou.body.value,

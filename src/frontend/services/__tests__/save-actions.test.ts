@@ -10,6 +10,7 @@ import type { OpenPLCStore } from '../../store'
 import type { LadderFlowType } from '../../store/slices/ladder'
 import { createTestStore } from '../../store/testing'
 import { getMemoryState } from '../../utils/toast'
+import { registerCanopenDraft } from '../canopen-draft'
 import { hasSaveWaitingForSignIn, resetResumeSaveForTests } from '../resume-save-after-sign-in'
 import {
   buildAllProjectFileContentsPure,
@@ -1072,4 +1073,34 @@ describe('the configurator and I/O Mapping screens save and revert as one', () =
       'io-mapping': { alias: 'first_alias' },
     })
   })
+})
+
+it('keeps the active CANopen edit dirty when Save File cannot write it', async () => {
+  const state = store.getState()
+  state.projectActions.updateMetaPath('/local/test')
+  state.projectActions.createRemoteDevice({ data: { name: 'bus', protocol: 'canopen' } })
+  state.fileActions.addFile({ name: 'bus', type: 'remote-device', filePath: 'bus' })
+  const field = document.createElement('input')
+  document.body.append(field)
+  field.focus()
+  const commit = vi.fn(() => {
+    const cfg = store.getState().project.data.remoteDevices?.find((d) => d.name === 'bus')?.canopenConfig
+    if (!cfg) throw new Error('missing CANopen network')
+    state.projectActions.updateCanopenConfig('bus', { ...cfg, network: { ...cfg.network, interface: 'vcan2' } })
+    state.sharedWorkspaceActions.handleFileAndWorkspaceSavedState('bus')
+  })
+  const unregister = registerCanopenDraft(field, commit)
+  try {
+    const port = makeProjectPort()
+    vi.mocked(port.saveFile).mockResolvedValue({ success: false, error: 'disk full' })
+    const result = await executeSaveFile(store, 'bus', port, capabilities)
+    expect(commit).toHaveBeenCalledTimes(1)
+    expect(port.saveFile).toHaveBeenCalledWith(expect.stringContaining('bus.json'), expect.stringContaining('vcan2'))
+    expect(result.success).toBe(false)
+    expect(store.getState().files.bus.saved).toBe(false)
+    expect(store.getState().workspace.editingState).toBe('unsaved')
+  } finally {
+    unregister()
+    field.remove()
+  }
 })

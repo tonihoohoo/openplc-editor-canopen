@@ -261,6 +261,7 @@ const CanopenEditor = () => {
         toast({ title: 'Cannot change the CANopen network', description: result.message, variant: 'fail' })
         return
       }
+      state.snapshotActions.pushToHistory(deviceName, { variables: [], body: null, canopenConfig: current })
       // Preserve the last saved device for the tab's Don't Save action.
       if (state.files[deviceName]?.saved)
         state.fileActions.updateFile({ name: deviceName, cleanState: { canopenConfig: current } })

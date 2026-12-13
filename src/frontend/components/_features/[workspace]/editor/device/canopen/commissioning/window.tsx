@@ -163,7 +163,7 @@ export const CanopenCommissioningWindow = () => {
                 data-canopen-close-decision=''
                 role='alertdialog'
                 aria-label='Close the window?'
-                className='text-sm text-neutral-850 dark:text-neutral-200'
+                className='canopen-hint text-sm text-neutral-850 dark:text-neutral-200'
                 data-testid='canopen-com-close-confirm'
               >
                 <span className='min-w-0 flex-1'>
@@ -192,7 +192,11 @@ export const CanopenCommissioningWindow = () => {
           </button>
         )}
         {c.block ? (
-          <p className='text-sm text-neutral-850 dark:text-neutral-200' role='status' data-testid='canopen-com-block'>
+          <p
+            className='canopen-hint text-sm text-neutral-850 dark:text-neutral-200'
+            role='status'
+            data-testid='canopen-com-block'
+          >
             {BLOCK_TEXT[c.block]}
           </p>
         ) : (

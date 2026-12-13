@@ -8,9 +8,12 @@ export function registerCanopenDraft(element: Element, commit: () => boolean | v
     pending.delete(element)
   }
 }
+export const decidingCanopenClose = () =>
+  typeof document !== 'undefined' && !!document.querySelector('[data-canopen-close-decision]')
+
 export function flushCanopenDraft() {
   if (typeof document === 'undefined' || !document.activeElement) return true
-  if (document.querySelector('[data-canopen-close-decision]')) return false
+  if (decidingCanopenClose()) return false
   const field = document.activeElement
   if (pending.get(field)?.() !== false) return true
   field.scrollIntoView?.({ block: 'nearest' })

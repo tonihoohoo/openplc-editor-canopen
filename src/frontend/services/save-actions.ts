@@ -1307,6 +1307,12 @@ function reloadLibraryManagerFromCleanState(store: OpenPLCStore, fileName: strin
   }
 }
 
+function clearDiscardedHistory(store: OpenPLCStore, name: string) {
+  const undoRedo = { ...store.getState().undoRedo }
+  delete undoRedo[name]
+  store.setState({ undoRedo })
+}
+
 export async function reloadFileFromDisk(
   store: OpenPLCStore,
   fileName: string,
@@ -1323,10 +1329,14 @@ export async function reloadFileFromDisk(
     | { canopenConfig?: CanopenConfig; canopenSlaveConfig?: CanopenSlaveConfig }
     | undefined
   if (file.type === 'remote-device' && snapshot?.canopenConfig) {
-    return { success: state.projectActions.updateCanopenConfig(fileName, snapshot.canopenConfig).ok }
+    const result = state.projectActions.updateCanopenConfig(fileName, snapshot.canopenConfig)
+    if (result.ok) clearDiscardedHistory(store, fileName)
+    return { success: result.ok }
   }
   if (file.type === 'server' && snapshot?.canopenSlaveConfig) {
-    return { success: state.projectActions.updateCanopenSlaveConfig(fileName, snapshot.canopenSlaveConfig).ok }
+    const result = state.projectActions.updateCanopenSlaveConfig(fileName, snapshot.canopenSlaveConfig)
+    if (result.ok) clearDiscardedHistory(store, fileName)
+    return { success: result.ok }
   }
   if (file.type === 'library-manager') {
     return reloadLibraryManagerFromCleanState(store, fileName)

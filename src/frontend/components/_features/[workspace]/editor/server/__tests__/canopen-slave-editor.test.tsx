@@ -58,6 +58,19 @@ describe('CanopenSlaveEditor', () => {
 
   afterEach(cleanup)
 
+  it('undoes a committed slave ID as one edit and supports redo', () => {
+    type(screen.getByLabelText('Node ID'), '025')
+    expect(store.getState().undoRedo[NAME].past).toHaveLength(1)
+    act(() => {
+      store.getState().snapshotActions.undo(NAME)
+    })
+    expect(config()?.nodeId).toBe(5)
+    act(() => {
+      store.getState().snapshotActions.redo(NAME)
+    })
+    expect(config()?.nodeId).toBe(25)
+  })
+
   it('uses decimal node IDs even when padded with zeros', () => {
     for (const value of ['010', '099', '0100']) {
       type(screen.getByLabelText('Node ID'), value)

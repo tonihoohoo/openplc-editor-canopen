@@ -1,3 +1,4 @@
+import type { CanopenConfig, CanopenSlaveConfig } from '../../../../middleware/shared/ports/canopen-types'
 import type { RawProjectFile } from '../../../../middleware/shared/ports/project-port'
 import type {
   DeviceConfiguration,
@@ -54,6 +55,8 @@ export type SharedResponse = {
 }
 
 export type PouHistorySnapshot = {
+  canopenConfig?: CanopenConfig
+  canopenSlaveConfig?: CanopenSlaveConfig
   variables: PLCVariable[]
   /** POU body; `null` for data type snapshots (`dataTypes` carries the state instead). */
   body: unknown

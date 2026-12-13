@@ -145,6 +145,14 @@ describe('CanopenEditor', () => {
     fireEvent.blur(field)
     expect(config()?.nodes[0].nodeId).toBe(10)
     expect(config()?.nodes[0].tpdos[0].cobId).toBe(0x18a)
+    act(() => {
+      store.getState().snapshotActions.undo(NET)
+    })
+    expect(config()?.nodes[0].nodeId).toBe(1)
+    act(() => {
+      store.getState().snapshotActions.redo(NET)
+    })
+    expect(config()?.nodes[0].nodeId).toBe(10)
 
     fireEvent.change(field, { target: { value: '127' } })
     fireEvent.blur(field)
