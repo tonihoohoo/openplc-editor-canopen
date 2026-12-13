@@ -6,7 +6,7 @@
  *
  * Needs a production build plus the preload copy; see "Electron e2e" in CLAUDE.md.
  */
-import { readFileSync } from 'node:fs'
+import { builtCanopen } from './helpers/canopen-project'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -14,14 +14,7 @@ import { expect, test } from '@playwright/test'
 
 import { windowSize } from './helpers/canopen-project'
 import { keyView, shot } from './helpers/canopen-shots'
-import {
-  buildFromMenu,
-  findFile,
-  launch,
-  PROJECT_NAME,
-  quitApp,
-  writeEthercatProject,
-} from './helpers/ethercat-project'
+import { launch, PROJECT_NAME, quitApp, writeEthercatProject } from './helpers/ethercat-project'
 
 const EDS = join(
   __dirname,
@@ -84,10 +77,8 @@ test('node options, a fix and the network error behaviour reach the build', asyn
     await period.press('Enter')
     await shot(page, 'node-options-network-time')
 
-    await buildFromMenu(page, 'Build only')
     const build = join(project, 'build')
-    await expect.poll(() => findFile(build, 'canopen.json') !== undefined, { timeout: 180000 }).toBe(true)
-    const conf: unknown = JSON.parse(readFileSync(findFile(build, 'canopen.json') ?? '', 'utf-8'))
+    const conf: unknown = await builtCanopen(page, build)
     expect(conf).toMatchObject({
       version: 15,
       networks: [

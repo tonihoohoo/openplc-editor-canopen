@@ -282,9 +282,12 @@ const NodePanel = ({
 
   return (
     <div className='flex min-w-0 flex-1 flex-col' data-testid='canopen-node-panel'>
-      <div className='mb-2 flex shrink-0 items-start justify-between gap-4 pt-2'>
-        <div className='min-w-0'>
-          <h3 className='truncate text-sm font-semibold text-neutral-1000 dark:text-neutral-100'>
+      <div className='mb-2 flex shrink-0 flex-wrap items-start justify-between gap-2 pt-2'>
+        <div className='min-w-0 flex-1 basis-44'>
+          <h3
+            title={`Node ${node.nodeId}: ${node.name}`}
+            className='break-all text-sm font-semibold text-neutral-1000 dark:text-neutral-100'
+          >
             Node {node.nodeId}: {node.name}
           </h3>
           <p className={cn(hintClassName, 'truncate')} title={eds.fileName}>
@@ -304,7 +307,7 @@ const NodePanel = ({
             </p>
           ) : null}
         </div>
-        <div className='flex shrink-0 items-center gap-3'>
+        <div className='flex flex-wrap items-center gap-2'>
           <label className='flex items-center gap-1.5 text-xs text-neutral-700 dark:text-neutral-300'>
             <input
               type='checkbox'

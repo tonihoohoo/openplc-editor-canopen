@@ -1,5 +1,6 @@
 import { ChevronDownIcon } from '@radix-ui/react-icons'
 import * as Popover from '@radix-ui/react-popover'
+import { useCanopenDraft } from '@root/frontend/hooks/use-canopen-draft'
 import { cn } from '@root/frontend/utils/cn'
 import type { CanopenSlaveConfig, CanopenSlaveObject } from '@root/middleware/shared/ports/canopen-types'
 import {
@@ -8,7 +9,7 @@ import {
   type SlaveGroupChoice,
   slaveGroupChoices,
 } from '@root/middleware/shared/utils/canopen'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { hintClassName, inputClassName } from '../../device/canopen/styles'
 
@@ -43,13 +44,13 @@ const ObjectNumberField = ({ config, object, onPlace }: ObjectNumberFieldProps) 
   const [text, setText] = useState(value)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
-  const inputRef = useRef<HTMLInputElement>(null)
+
   useEffect(() => {
     setText(value)
     setError(null)
   }, [value])
 
-  const commit = () => {
+  const commit = (saving = false) => {
     if (text.trim() === value) {
       setText(value)
       return
@@ -57,12 +58,14 @@ const ObjectNumberField = ({ config, object, onPlace }: ObjectNumberFieldProps) 
     const parsed = parseSlaveObjectNumber(config, object.id, text)
     if ('refusal' in parsed) {
       setError(parsed.refusal)
+      if (saving) return false
       setText(value)
       return
     }
     setError(null)
     onPlace(parsed.place)
   }
+  const draftRef = useCanopenDraft<HTMLInputElement>(commit)
 
   const choices = open ? slaveGroupChoices(config, object.id) : []
 
@@ -72,12 +75,12 @@ const ObjectNumberField = ({ config, object, onPlace }: ObjectNumberFieldProps) 
         <Popover.Anchor asChild>
           <div className='relative'>
             <input
-              ref={inputRef}
               type='text'
               aria-label='Object'
               value={text}
               onChange={(e) => setText(e.target.value)}
-              onBlur={commit}
+              ref={draftRef}
+              onBlur={() => commit()}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') commit()
                 if (e.key === 'ArrowDown' && e.altKey) setOpen(true)
@@ -124,7 +127,7 @@ const ObjectNumberField = ({ config, object, onPlace }: ObjectNumberFieldProps) 
                   onClick={() => {
                     setOpen(false)
                     if (choice.place && !choice.current) onPlace(choice.place)
-                    inputRef.current?.focus()
+                    draftRef.current?.focus()
                   }}
                   className='flex w-full items-baseline justify-between gap-3 px-3 py-1.5 text-left text-xs text-neutral-850 hover:bg-neutral-100 focus:bg-neutral-100 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent aria-selected:font-medium dark:text-neutral-300 dark:hover:bg-neutral-900 dark:focus:bg-neutral-900'
                 >

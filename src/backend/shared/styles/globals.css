@@ -833,3 +833,12 @@
 .dark .ai-diff-removed-zone {
   background: rgba(239, 68, 68, 0.08);
 }
+
+/* Preserve a distinct thumb when the classic skin repaints buttons. */
+.nineties button.canopen-run > span {
+  background: black !important;
+}
+
+.nineties .canopen-hint {
+  color: #202020;
+}

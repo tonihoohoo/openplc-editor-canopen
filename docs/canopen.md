@@ -1001,3 +1001,20 @@ the node's `tpdos` and `rpdos`. Objects the EDS marks read-only are not written.
   `src/backend/shared/canopen/__tests__/build-library.test.ts` (it also fails while the committed
   archive is stale), the shipped libraries in the library manager's tests and the auto-enable in
   `src/frontend/store/__tests__/shared-slice.test.ts`.
+
+## Editing and saving
+
+Type decimal values in decimal fields. For example, node ID `010` means 10.
+Hexadecimal object numbers and the syntax inside device files are unchanged.
+Save File and Save Project include the focused CANopen project field. Correct a refused
+value before continuing. Saving a project never saves parameters to a physical device.
+
+The node trail shows the selected ID and name. The network and slave switches also
+show their state in words. A target declares CANopen support separately from EtherCAT.
+An upload with active CANopen settings needs a runtime accepting configuration version 15.
+Offline builds remain available.
+
+Without a connection, File → CANopen device commissioning... offers a shortcut to
+Device → Configuration. Connect there and reopen commissioning. Escape cancels a
+pending close decision. Wait for any outstanding service request to finish before
+opening again. If the outcome is unknown, refresh status and verify the service has ended.

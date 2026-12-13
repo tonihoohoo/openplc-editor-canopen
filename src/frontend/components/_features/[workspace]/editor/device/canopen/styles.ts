@@ -13,7 +13,7 @@ export const compactHeadingClassName = 'mb-2 text-xs font-semibold uppercase tex
 
 export const labelClassName = 'text-xs font-medium text-neutral-700 dark:text-neutral-300'
 
-export const hintClassName = 'text-[10px] text-neutral-500 dark:text-neutral-500'
+export const hintClassName = 'canopen-hint text-xs text-neutral-850 dark:text-neutral-300'
 
 export const primaryButtonClassName =
   'rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-medium-dark disabled:cursor-not-allowed disabled:opacity-50'

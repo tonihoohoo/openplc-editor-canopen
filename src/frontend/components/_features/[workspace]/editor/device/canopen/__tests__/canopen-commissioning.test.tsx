@@ -440,7 +440,7 @@ describe('CANopen device commissioning window', () => {
     )
     await settle()
     expect(store.getState().modals['canopen-commissioning']?.open).toBe(false)
-    expect(bus.sent.some((r) => r.op === 'service_close')).toBe(true)
+    expect(bus.sent.filter((r) => r.op === 'service_close')).toHaveLength(1)
   })
 
   it('closes at once while the bus is closed', async () => {
@@ -461,4 +461,75 @@ describe('CANopen device commissioning window', () => {
     expect(screen.getByRole('button', { name: 'Read all' })).toHaveProperty('disabled', true)
     expect(screen.getByText(/No objects without a device file/)).toBeTruthy()
   })
+})
+
+it.each(['success', 'refusal', 'replacement', 'start'])(
+  'reconciles delayed open after dismissal on %s',
+  async (outcome) => {
+    let release!: () => void
+    const barrier = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await renderWindow({
+      setup: (b) => {
+        if (outcome === 'refusal') b.keptNetwork = 'machine'
+        const send = b.handle
+        b.handle = async (request) => {
+          const response = send(request)
+          if (request.op === 'service_open') await barrier
+          return response
+        }
+      },
+    })
+    fireEvent.click(screen.getByTestId('canopen-com-open'))
+    fireEvent.click(screen.getByTestId('canopen-com-window-close'))
+    const dialog = screen.getByTestId('canopen-com-close-confirm')
+    expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Keep it open' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close the window' }))
+    await settle()
+    act(() => {
+      if (outcome === 'replacement') store.getState().deviceActions.setRuntimeJwtToken('replacement')
+      if (outcome === 'start') store.getState().deviceActions.setPlcRuntimeStatus('RUNNING')
+    })
+    release()
+    await settle()
+    expect(bus.sent.map((r) => r.op).filter((op) => op.startsWith('service_'))).toEqual(
+      outcome === 'success' ? ['service_open', 'service_close'] : ['service_open'],
+    )
+  },
+)
+
+it('cancels the decision with Escape without closing the service', async () => {
+  await renderWindow()
+  fireEvent.click(screen.getByTestId('canopen-com-open'))
+  await settle()
+  const close = screen.getByTestId('canopen-com-window-close')
+  close.focus()
+  fireEvent.click(close)
+  fireEvent.keyDown(document, { key: 'Escape' })
+  await settle()
+  expect(screen.queryByTestId('canopen-com-close-confirm')).toBeNull()
+  expect(bus.sent.some((r) => r.op === 'service_close')).toBe(false)
+  expect(store.getState().modals['canopen-commissioning']?.open).toBe(true)
+})
+
+it('keeps the bus unavailable after a failed close until a fresh status confirms the end', async () => {
+  await renderWindow({
+    setup: (b) => {
+      const send = b.handle
+      b.handle = async (request) => {
+        const response = send(request)
+        return request.op === 'service_close' ? ok({ error: 'timeout' }) : response
+      }
+    },
+  })
+  fireEvent.click(screen.getByTestId('canopen-com-open'))
+  await settle()
+  fireEvent.click(screen.getByTestId('canopen-com-close'))
+  await settle()
+  expect(screen.getByTestId('canopen-com-open')).toHaveProperty('disabled', true)
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh status' }))
+  await settle()
+  expect(screen.getByTestId('canopen-com-open')).toHaveProperty('disabled', false)
+  expect(bus.sent.filter((r) => r.op === 'service_close')).toHaveLength(1)
 })

@@ -56,7 +56,7 @@ export function activeKindsFor(caps: AddressProducerCapabilities): Set<string> {
   if (caps.vppIo) kinds.add('vpp-io')
   if (runsModbusMaster(caps)) kinds.add('modbus-tcp-remote')
   if (caps.ethercat) kinds.add('ethercat')
-  if (caps.ethercat) kinds.add('canopen')
+  if (caps.canopen) kinds.add('canopen')
   return kinds
 }
 

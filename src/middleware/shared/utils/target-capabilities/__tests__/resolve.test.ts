@@ -429,3 +429,14 @@ describe('hmiDataWidgets', () => {
     ).toBe(true)
   })
 })
+
+it.each([
+  [false, false],
+  [false, true],
+  [true, false],
+  [true, true],
+])('independent producers CANopen %s EtherCAT %s', (canopen, ethercat) => {
+  const caps = resolveAddressProducerCapabilities({ compiler: 'openplc-compiler', capabilities: { canopen, ethercat } })
+  expect(caps.canopen).toBe(canopen)
+  expect(caps.ethercat).toBe(ethercat)
+})

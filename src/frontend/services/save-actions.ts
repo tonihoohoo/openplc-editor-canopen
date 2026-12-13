@@ -1,3 +1,4 @@
+import { flushCanopenDraft } from '@root/frontend/services/canopen-draft'
 import {
   HMI_SETTINGS_PATH,
   hmiScreenPath,
@@ -373,6 +374,7 @@ export async function executeSaveProject(
   capabilities: PlatformCapabilities,
   reason: SaveReason = 'user',
 ): Promise<{ success: boolean }> {
+  if (!flushCanopenDraft()) return { success: false }
   // Flush debounced flow write-backs first; a flow that fails validation stays stale and must not count as saved.
   const staleFlows = flushFlowWriteBacks(store.getState)
   // Same for GVLs, which commit on blur only — Ctrl+S with focus still in Monaco never fires one.
@@ -717,6 +719,7 @@ export async function executeSaveFile(
   projectPort: ProjectPort,
   capabilities: PlatformCapabilities,
 ): Promise<{ success: boolean }> {
+  if (!flushCanopenDraft()) return { success: false }
   const staleFlows = flushFlowWriteBacks(store.getState, fileName)
   // A GVL rides inside project.json, which this path rewrites, so its buffer is folded in too.
   flushGlobalVariableListDrafts(store)

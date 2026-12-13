@@ -375,8 +375,8 @@ export function buildAddressPool(
     }
   }
 
-  // 5. CANopen node states and PDO entries, active where EtherCAT is (runtime v4 fieldbus masters).
-  if (caps.ethercat && ignore !== 'canopen') {
+  // 5. CANopen node states and PDO entries.
+  if (caps.canopen && ignore !== 'canopen') {
     for (const dev of canopenPoolDevices(inputs)) {
       const devRef = dev.deviceName || dev.name || 'unknown-device'
       for (const node of dev.canopenConfig?.nodes ?? []) {

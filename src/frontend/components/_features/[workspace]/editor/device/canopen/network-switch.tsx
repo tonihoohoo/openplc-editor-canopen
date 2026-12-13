@@ -23,7 +23,9 @@ const NetworkSwitch = ({
 }: NetworkSwitchProps) => (
   <div className='flex shrink-0 items-center gap-3'>
     <span className='flex flex-col text-right'>
-      <span className={labelClassName}>{label}</span>
+      <span className={labelClassName}>
+        {label} · {on ? 'On' : 'Off'}
+      </span>
       <span className={hintClassName}>{on ? onHint : offHint}</span>
     </span>
     <button
@@ -33,8 +35,8 @@ const NetworkSwitch = ({
       aria-label={label}
       onClick={() => onChange(!on)}
       className={cn(
-        'relative h-5 w-9 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-        on ? 'bg-brand' : 'bg-neutral-300 dark:bg-neutral-700',
+        'canopen-run relative h-5 w-9 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+        on ? 'bg-brand' : 'bg-neutral-700 dark:bg-neutral-600',
       )}
     >
       <span

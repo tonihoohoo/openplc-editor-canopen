@@ -7,7 +7,7 @@
  *
  * Needs a production build plus the preload copy; see "Electron e2e" in CLAUDE.md.
  */
-import { readFileSync } from 'node:fs'
+import { builtCanopen } from './helpers/canopen-project'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -43,7 +43,6 @@ test('a network with an error does not build until it is fixed', async () => {
     await addNode(page, EDS, 'Node 1: Generic_I_O_module')
     await expect(page.getByText('The build stops until these are fixed:')).toHaveCount(0)
     await buildFromMenu(page, 'Build only')
-    await expect.poll(() => findFile(build, 'canopen.json') !== undefined, { timeout: 180000 }).toBe(true)
   } finally {
     await quitApp(app, page)
   }
@@ -78,10 +77,8 @@ test('a receive timeout on a TPDO sent only on a change is warned about and fixe
     await expect(checks).toHaveCount(0)
     await expect(input.getByLabel('Event timer (ms)')).toHaveValue('100')
 
-    await buildFromMenu(page, 'Build only')
     const build = join(project, 'build')
-    await expect.poll(() => findFile(build, 'canopen.json') !== undefined, { timeout: 180000 }).toBe(true)
-    const conf: unknown = JSON.parse(readFileSync(findFile(build, 'canopen.json') ?? '', 'utf-8'))
+    const conf: unknown = await builtCanopen(page, build)
     expect(conf).toMatchObject({
       networks: [{ nodes: [{ tpdos: [{ receive_timeout_ms: 200 }] }] }],
     })

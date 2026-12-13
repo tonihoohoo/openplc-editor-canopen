@@ -1,3 +1,4 @@
+import { flushCanopenDraft } from '@root/frontend/services/canopen-draft'
 import { useCallback, useEffect } from 'react'
 
 import { useAccelerator, useCapabilities, useProject, useTheme, useWindow } from '../../../middleware/shared/providers'
@@ -201,6 +202,7 @@ const AcceleratorHandler = () => {
   useEffect(() => {
     const unsub = accelerator.onCloseProject(() => {
       if (!hasOpenProject(store)) return
+      if (!flushCanopenDraft()) return
       closeProject()
     })
     return unsub
@@ -304,6 +306,7 @@ const AcceleratorHandler = () => {
   useEffect(() => {
     const unsub = accelerator.onCloseTab(() => {
       if (!hasOpenProject(store)) return
+      if (!flushCanopenDraft()) return
       removeTab(selectedProjectTreeLeaf.label)
     })
     return unsub
@@ -413,16 +416,18 @@ const AcceleratorHandler = () => {
    */
   useEffect(() => {
     const unsub = accelerator.onQuitApp(() => {
-      quitAppRequest(editingState === 'unsaved', openModal)
+      if (!flushCanopenDraft()) return
+      quitAppRequest(store.getState().workspace.editingState === 'unsaved', openModal)
     })
     return unsub
-  }, [editingState, accelerator, openModal])
+  }, [store, accelerator, openModal])
 
   /**
    * Refresh (Cmd+R / Ctrl+R from the native menu)
    */
   useEffect(() => {
     const unsub = accelerator.onRefresh(() => {
+      if (!flushCanopenDraft()) return
       requestAppRefresh(store.getState().workspace.editingState, openModal, windowPort)
     })
     return unsub
@@ -456,6 +461,7 @@ const AcceleratorHandler = () => {
     if (!capabilities.isNativeApplication) return
 
     const unsub = windowPort.onCloseRequested(() => {
+      if (!flushCanopenDraft()) return
       setCloseWindow(true)
     })
     return unsub
@@ -465,6 +471,7 @@ const AcceleratorHandler = () => {
     if (!capabilities.isNativeApplication) return
 
     const unsub = windowPort.onQuitRequested?.(() => {
+      if (!flushCanopenDraft()) return
       quitAppRequest(store.getState().workspace.editingState === 'unsaved', openModal)
     })
     return unsub
@@ -496,7 +503,8 @@ const AcceleratorHandler = () => {
 
       if (systemConfigs.OS === 'darwin' || close.app) return
 
-      quitAppRequest(editingState === 'unsaved', openModal)
+      if (!flushCanopenDraft()) return
+      quitAppRequest(store.getState().workspace.editingState === 'unsaved', openModal)
       e.returnValue = false
     }
 

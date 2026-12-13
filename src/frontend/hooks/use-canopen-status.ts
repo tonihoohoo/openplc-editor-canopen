@@ -73,6 +73,7 @@ export function useCanopenStatusFeed(enabled: boolean): StatusFeed {
   const connected = useOpenPLCStore(
     (s) => s.runtimeConnection.connectionStatus === 'connected' && s.runtimeConnection.jwtToken !== null,
   )
+  const token = useOpenPLCStore((s) => s.runtimeConnection.jwtToken)
   const ipAddress = useOpenPLCStore((s) => s.runtimeConnection.ipAddress)
   const [features, setFeatures] = useState<readonly string[]>([])
   const supported = features.includes('status')
@@ -94,7 +95,7 @@ export function useCanopenStatusFeed(enabled: boolean): StatusFeed {
     return () => {
       cancelled = true
     }
-  }, [connected, ipAddress, runtime])
+  }, [connected, ipAddress, token, runtime])
 
   useEffect(() => {
     const read = runtime.getCanopenStatus?.bind(runtime)
@@ -133,7 +134,7 @@ export function useCanopenStatusFeed(enabled: boolean): StatusFeed {
       tickRef.current = noRefresh
       clearInterval(timer)
     }
-  }, [supported, connected, enabled, runtime])
+  }, [supported, connected, ipAddress, token, enabled, runtime])
 
   return { supported, connected, features, refresh, ...feed }
 }

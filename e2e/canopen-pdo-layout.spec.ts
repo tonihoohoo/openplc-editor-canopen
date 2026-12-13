@@ -9,21 +9,14 @@
  *
  * Needs a production build plus the preload copy; see "Electron e2e" in CLAUDE.md.
  */
-import { readFileSync } from 'node:fs'
+import { builtCanopen } from './helpers/canopen-project'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { expect, test } from '@playwright/test'
 
 import { keyView, shot } from './helpers/canopen-shots'
-import {
-  buildFromMenu,
-  findFile,
-  launch,
-  PROJECT_NAME,
-  quitApp,
-  writeEthercatProject,
-} from './helpers/ethercat-project'
+import { launch, PROJECT_NAME, quitApp, writeEthercatProject } from './helpers/ethercat-project'
 
 const EDS = join(__dirname, 'fixtures', 'canopen-pdo-layout', 'multi-pdo-module.eds')
 
@@ -84,10 +77,8 @@ test('added PDOs, a moved entry and a PDO between two nodes reach conf/canopen.j
     await shot(page, 'pdo-layout-replace')
     await page.getByRole('button', { name: 'Cancel' }).click()
 
-    await buildFromMenu(page, 'Build only')
     const build = join(project, 'build')
-    await expect.poll(() => findFile(build, 'canopen.json') !== undefined, { timeout: 180000 }).toBe(true)
-    const conf = JSON.parse(readFileSync(findFile(build, 'canopen.json') ?? '', 'utf-8')) as {
+    const conf = (await builtCanopen(page, build)) as {
       networks: Array<{ nodes: ConfNode[] }>
     }
     const [one, two] = conf.networks[0].nodes

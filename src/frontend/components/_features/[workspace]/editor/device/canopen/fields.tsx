@@ -1,7 +1,9 @@
+import { useCanopenDraft } from '@root/frontend/hooks/use-canopen-draft'
 import { cn } from '@root/frontend/utils/cn'
 import { parseEdsInteger } from '@root/middleware/shared/utils/canopen'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
+import { decimalInput } from './decimal-input'
 import { hintClassName, inputClassName, labelClassName } from './styles'
 
 /** Marks an expert setting shown in the basic view because it is not at its default. */
@@ -73,23 +75,29 @@ const NumberField = ({
   className,
 }: NumberFieldProps) => {
   const [text, setText] = useState(formatNumber(value, hex, hexWidth))
+  const errorId = useId()
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     setText(formatNumber(value, hex, hexWidth))
     setError(null)
   }, [value, hex, hexWidth])
 
-  const commit = () => {
-    const parsed = parseEdsInteger(text.trim())
+  const commit = (saving = false) => {
+    const parsed = hex ? parseEdsInteger(text.trim()) : decimalInput(text)
     if (parsed === null || parsed < min || parsed > max) {
-      setError(`Enter a number from ${formatNumber(min, hex, hexWidth)} to ${formatNumber(max, hex, hexWidth)}.`)
+      setError(
+        `Rejected ${text}. Current value: ${value}. Enter a number from ${formatNumber(min, hex, hexWidth)} to ${formatNumber(max, hex, hexWidth)}.`,
+      )
+      if (saving) return false
       setText(formatNumber(value, hex, hexWidth))
       return
     }
     const refusal = parsed !== value ? onCommit(parsed) : null
-    setError(refusal ?? null)
+    setError(refusal ? `${refusal}\nRejected ${text}. Current value: ${value}.` : null)
+    if (refusal && saving) return false
     if (refusal || parsed === value) setText(formatNumber(value, hex, hexWidth))
   }
+  const draftRef = useCanopenDraft<HTMLInputElement>(commit)
 
   return (
     <label className={cn('flex flex-col gap-1', className)} title={disabledReason ?? undefined}>
@@ -100,15 +108,22 @@ const NumberField = ({
         aria-label={label}
         value={text}
         disabled={disabled || Boolean(disabledReason)}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
+        onChange={(e) => {
+          setError(null)
+          setText(e.target.value)
+        }}
+        aria-describedby={error ? errorId : undefined}
+        ref={draftRef}
+        onBlur={() => commit()}
         onKeyDown={(e) => {
           if (e.key === 'Enter') commit()
         }}
         className={inputClassName}
       />
       {error ? (
-        <span className='text-[10px] text-red-600 dark:text-red-400'>{error}</span>
+        <span role='alert' id={errorId} className='text-[10px] text-red-600 dark:text-red-400'>
+          <span>{error.split('\n')[0]}</span> {error.split('\n').slice(1).join(' ')}
+        </span>
       ) : (
         <FieldHint objectRef={objectRef} hint={disabledReason ?? hint} warning={warning} />
       )}
@@ -132,6 +147,7 @@ type TextFieldProps = {
 /** A text input that commits on blur or Enter; a refused value reverts and shows why. */
 const TextField = ({ label, value, onCommit, hint, placeholder, className, hideLabel, expertTag }: TextFieldProps) => {
   const [text, setText] = useState(value)
+  const errorId = useId()
   const [error, setError] = useState<string | null>(null)
   const errorRef = useRef<HTMLSpanElement>(null)
   useEffect(() => {
@@ -142,7 +158,7 @@ const TextField = ({ label, value, onCommit, hint, placeholder, className, hideL
     if (error) errorRef.current?.scrollIntoView?.({ block: 'nearest' })
   }, [error])
 
-  const commit = () => {
+  const commit = (saving = false) => {
     const next = text.trim()
     if (next === value) {
       setText(value)
@@ -150,8 +166,10 @@ const TextField = ({ label, value, onCommit, hint, placeholder, className, hideL
     }
     const refusal = onCommit(next)
     setError(refusal)
+    if (refusal && saving) return false
     if (refusal) setText(value)
   }
+  const draftRef = useCanopenDraft<HTMLInputElement>(commit)
 
   return (
     <label className={cn('flex flex-col gap-1', className)}>
@@ -167,15 +185,20 @@ const TextField = ({ label, value, onCommit, hint, placeholder, className, hideL
         value={text}
         title={text === '' ? undefined : text}
         placeholder={placeholder}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
+        onChange={(e) => {
+          setError(null)
+          setText(e.target.value)
+        }}
+        aria-describedby={error ? errorId : undefined}
+        ref={draftRef}
+        onBlur={() => commit()}
         onKeyDown={(e) => {
           if (e.key === 'Enter') commit()
         }}
         className={inputClassName}
       />
       {error ? (
-        <span ref={errorRef} className='text-[10px] text-red-600 dark:text-red-400'>
+        <span role='alert' id={errorId} ref={errorRef} className='text-[10px] text-red-600 dark:text-red-400'>
           {error}
         </span>
       ) : null}

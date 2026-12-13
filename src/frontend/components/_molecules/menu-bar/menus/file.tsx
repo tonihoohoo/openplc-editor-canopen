@@ -1,4 +1,5 @@
 import * as MenuPrimitive from '@radix-ui/react-menubar'
+import { flushCanopenDraft } from '@root/frontend/services/canopen-draft'
 import { useEffect, useState } from 'react'
 
 import { useAppUpdate, useCapabilities, useProject } from '../../../../../middleware/shared/providers'
@@ -79,10 +80,12 @@ export const FileMenu = () => {
   }
 
   const handleCloseTab = () => {
+    if (!flushCanopenDraft()) return
     handleRemoveTab(selectedTab)
   }
 
   const handleCloseProject = () => {
+    if (!flushCanopenDraft()) return
     closeProject()
   }
 
@@ -168,7 +171,7 @@ export const FileMenu = () => {
             disabled={project.meta.path === ''}
             onClick={() => openModal('canopen-commissioning', null)}
           >
-            <span>CANopen device commissioning...</span>
+            <span>{i18n.t('menu:file.submenu.commissionCanopen')}</span>
           </MenuPrimitive.Item>
           <MenuPrimitive.Separator className={SEPARATOR} />
           <MenuPrimitive.Item className={ITEM} onClick={() => openModal('page-setup', null)}>

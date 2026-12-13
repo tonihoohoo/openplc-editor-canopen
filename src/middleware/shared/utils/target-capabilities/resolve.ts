@@ -70,6 +70,7 @@ const EMPTY_CAPABILITIES: TargetCapabilities = {
   modbusTcpMaster: false,
   modbusRtuMaster: false,
   ethercat: false,
+  canopen: false,
   modbusTcpServer: false,
   modbusRtuServer: false,
   opcuaServer: false,
@@ -201,7 +202,14 @@ export function resolveTargetCapabilities(boardInfo: BoardInfoLike | undefined):
 
 /** The fields that say a producer is active. A block naming none of them has
  *  not spoken about producers, whatever else it declares. */
-const ADDRESS_PRODUCER_KEYS = ['pinMapping', 'vppIo', 'modbusTcpMaster', 'modbusRtuMaster', 'ethercat'] as const
+const ADDRESS_PRODUCER_KEYS = [
+  'pinMapping',
+  'vppIo',
+  'modbusTcpMaster',
+  'modbusRtuMaster',
+  'ethercat',
+  'canopen',
+] as const
 
 /**
  * True when nothing in the board info says which producers are active.

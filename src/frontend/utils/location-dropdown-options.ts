@@ -66,7 +66,7 @@ export interface BuildLocationDropdownOptionsInput {
   /** Modbus TCP slave / EtherCAT remote IO points, already flattened
    *  by `remoteDeviceSelectors.useRemoteDeviceIOPoints`. Honored only
    *  when EITHER Modbus master (`capabilities.modbusTcpMaster` or
-   *  `capabilities.modbusRtuMaster`) or `capabilities.ethercat` is true. */
+   *  `capabilities.modbusRtuMaster`) or either fieldbus capability is true. */
   remoteIOPoints: RemoteDeviceIOPoint[]
   /** VPP module IO mappings from `vendorScreenData['io-mapping']`.
    *  Honored only when `capabilities.vppIo` is true. */
@@ -102,7 +102,9 @@ export function buildLocationDropdownOptions(input: BuildLocationDropdownOptions
   // the bucket when EITHER capability is on; the pool drops claims
   // the active target can't drive at sync time.
   const remoteGroups =
-    runsModbusMaster(capabilities) || capabilities.ethercat ? buildRemoteDeviceOptionGroups(cellId, remoteIOPoints) : []
+    runsModbusMaster(capabilities) || capabilities.ethercat || capabilities.canopen
+      ? buildRemoteDeviceOptionGroups(cellId, remoteIOPoints)
+      : []
   const vendorGroups = capabilities.vppIo ? buildVendorIoOptionGroups(cellId, vendorIoEntries) : []
 
   return [

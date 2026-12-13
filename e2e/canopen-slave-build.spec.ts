@@ -15,6 +15,7 @@
  *
  * Needs a production build plus the preload copy; see "Electron e2e" in CLAUDE.md.
  */
+import { builtCanopen } from './helpers/canopen-project'
 import { readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -23,14 +24,7 @@ import { type ElectronApplication, expect, type Page, test } from '@playwright/t
 
 import { windowSize, writeEds } from './helpers/canopen-project'
 import { keyView, shot } from './helpers/canopen-shots'
-import {
-  buildFromMenu,
-  findFile,
-  launch,
-  PROJECT_NAME,
-  quitApp,
-  writeEthercatProject,
-} from './helpers/ethercat-project'
+import { launch, PROJECT_NAME, quitApp, writeEthercatProject } from './helpers/ethercat-project'
 
 const SLAVE_EDITOR = 'CANopen slave editor container'
 
@@ -209,10 +203,8 @@ test('a CANopen slave is created, edited, built and its EDS added to a network',
     await expect(page.getByText(/^Node 1: /)).toBeVisible({ timeout: 15000 })
     await shot(page, 'slave-node-in-master')
 
-    await buildFromMenu(page, 'Build only')
     const build = join(project, 'build')
-    await expect.poll(() => findFile(build, 'canopen.json') !== undefined, { timeout: 180000 }).toBe(true)
-    const conf: unknown = JSON.parse(readFileSync(findFile(build, 'canopen.json') ?? '', 'utf-8'))
+    const conf: unknown = await builtCanopen(page, build)
     expect(conf).toMatchObject({
       version: 15,
       networks: [{ interface: 'can0', nodes: [{ node_id: 1 }] }],
@@ -351,10 +343,8 @@ test('LSS on a CANopen slave: the project node ID changeable over LSS, a fixed s
     const eds = await savedFile(app)
     expect(eds.text).toContain('LSS_Supported=1')
 
-    await buildFromMenu(page, 'Build only')
     const build = join(project, 'build')
-    await expect.poll(() => findFile(build, 'canopen.json') !== undefined, { timeout: 180000 }).toBe(true)
-    const conf: unknown = JSON.parse(readFileSync(findFile(build, 'canopen.json') ?? '', 'utf-8'))
+    const conf: unknown = await builtCanopen(page, build)
     expect(conf).toMatchObject({
       version: 15,
       devices: [
@@ -443,10 +433,8 @@ test('a CANopen slave byte packed as 8 bits: bit rows, aliases, defaults, the PD
     await expect(page.getByTestId('canopen-slave-tpdo1')).toContainText('Lamps')
     await slaveKeyView(page, 'slave-pdos-bits')
 
-    await buildFromMenu(page, 'Build only')
     const build = join(project, 'build')
-    await expect.poll(() => findFile(build, 'canopen.json') !== undefined, { timeout: 180000 }).toBe(true)
-    const conf: unknown = JSON.parse(readFileSync(findFile(build, 'canopen.json') ?? '', 'utf-8'))
+    const conf: unknown = await builtCanopen(page, build)
     expect(conf).toMatchObject({
       version: 15,
       devices: [

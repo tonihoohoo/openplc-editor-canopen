@@ -1,3 +1,5 @@
+import { flushCanopenDraft } from '@root/frontend/services/canopen-draft'
+
 /**
  * Give a project a home.
  *
@@ -10,7 +12,6 @@
  * It is not retrieval-specific. Any project can be written somewhere else, and
  * the retrieved case is simply the one where it is not optional.
  */
-
 import type { PlatformCapabilities } from '../../middleware/shared/ports/platform-capabilities'
 import type { ProjectPort, WriteProjectFiles } from '../../middleware/shared/ports/project-port'
 import type { OpenPLCStore } from '../store'
@@ -41,6 +42,7 @@ export async function executeSaveProjectAs(
   projectPort: ProjectPort,
   _capabilities: PlatformCapabilities,
 ): Promise<SaveProjectAsResult> {
+  if (!flushCanopenDraft()) return { success: false }
   if (!projectPort.pickPath) {
     toast({
       title: 'Save As is not available here',

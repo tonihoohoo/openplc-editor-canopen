@@ -52,7 +52,8 @@ import {
   withStoredFile,
 } from '@root/middleware/shared/utils/canopen'
 import { describeAliasRejection, validateAliasEdit } from '@root/middleware/shared/utils/iec-address'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { DeviceFileDialog, type DeviceFileRequest, ExportDialog } from './device-file-dialogs'
 import { DbcExportOptionsCard, HtmlExportOptionsCard } from './export-options'
@@ -216,6 +217,10 @@ const CanopenEditor = () => {
   const [removing, setRemoving] = useState<CanopenNode | null>(null)
   const selected = config.nodes.find((n) => n.id === selectedId) ?? config.nodes[0]
 
+  const [trail, setTrail] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    setTrail(document.getElementById('canopen-node-crumb'))
+  }, [deviceName])
   const cycleUs = useMemo(() => plcCycleUs(tasks), [tasks])
   const checks = useMemo(() => checkCanopenNetwork(config, cycleUs), [config, cycleUs])
   // Errors without a check of their own; the checks are listed with their fixes.
@@ -404,6 +409,15 @@ const CanopenEditor = () => {
           <div className='min-w-0'>
             <h2 className='text-lg font-semibold text-neutral-1000 dark:text-neutral-100'>
               CANopen network: {deviceName}
+              {trail &&
+                selected &&
+                tab === 'nodes' &&
+                createPortal(
+                  <span className='block truncate text-xs' title={selected.name}>
+                    › {selected.nodeId} · {selected.name}
+                  </span>,
+                  trail,
+                )}
             </h2>
             <p className={cn('text-sm text-neutral-600 dark:text-neutral-400', !on && 'opacity-50')}>
               {config.network.interface}

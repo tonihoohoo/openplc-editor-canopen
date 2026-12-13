@@ -14,6 +14,7 @@ import {
 import { useMemo, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 
+import { decimalInput } from '../decimal-input'
 import {
   hintClassName,
   inputClassName,
@@ -50,7 +51,7 @@ export const AddToProjectDialog = ({ file, nodeId, iface, bitrate, onClose, onAd
   const [error, setError] = useState<string | null>(null)
   const config = networks.find((n) => n.name === target)?.canopenConfig ?? null
   const name = typedName ?? commissionNodeName(config, file.eds)
-  const check = addToProjectCheck(config, Number(id), bitrate, name)
+  const check = addToProjectCheck(config, decimalInput(id) ?? NaN, bitrate, name)
 
   const add = () => {
     const state = store.getState()
@@ -64,7 +65,7 @@ export const AddToProjectDialog = ({ file, nodeId, iface, bitrate, onClose, onAd
       current = newCommissionNetwork(iface, bitrate)
     }
     if (!current) return
-    const { config: next } = addCommissionedNode(current, file, Number(id), {
+    const { config: next } = addCommissionedNode(current, file, decimalInput(id) ?? NaN, {
       id: uuidv4(),
       newId: uuidv4,
       allocate: placeholderAddress,
