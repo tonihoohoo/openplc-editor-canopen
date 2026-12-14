@@ -5,13 +5,13 @@ export const cardClassName =
   'rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900'
 
 export const headingClassName =
-  'canopen-heading mb-3 text-xs font-semibold uppercase text-neutral-500 dark:text-neutral-400'
+  'canopen-heading mb-3 text-xs font-semibold uppercase text-neutral-800 dark:text-neutral-400'
 
 export const compactCardClassName =
   'rounded-lg border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900'
 
 export const compactHeadingClassName =
-  'canopen-heading mb-2 text-xs font-semibold uppercase text-neutral-500 dark:text-neutral-400'
+  'canopen-heading mb-2 text-xs font-semibold uppercase text-neutral-800 dark:text-neutral-400'
 
 export const labelClassName = 'text-xs font-medium text-neutral-850 dark:text-neutral-300'
 

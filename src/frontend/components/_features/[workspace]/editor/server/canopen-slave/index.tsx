@@ -347,7 +347,7 @@ const CanopenSlaveEditor = () => {
           <SlaveBusLine live={live} />
         </div>
         <div className='flex shrink-0 items-center gap-4'>
-          <label className='flex items-center gap-1.5 text-xs text-neutral-700 dark:text-neutral-300'>
+          <label className='flex items-center gap-1.5 text-xs text-neutral-850 dark:text-neutral-300'>
             <input
               type='checkbox'
               role='switch'

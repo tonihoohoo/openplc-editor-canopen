@@ -315,7 +315,7 @@ const NodePanel = ({
           ) : null}
         </div>
         <div className='flex flex-wrap items-center gap-2'>
-          <label className='flex items-center gap-1.5 text-xs text-neutral-700 dark:text-neutral-300'>
+          <label className='flex items-center gap-1.5 text-xs text-neutral-850 dark:text-neutral-300'>
             <input
               type='checkbox'
               role='switch'
