@@ -126,13 +126,16 @@ test('native saves include the focused master and slave fields', async () => {
     await expect(networkTab.getByText('* canopen_1', { exact: true })).toBeVisible()
     await command('Close Tab')
     await expect(networkTab).toHaveCount(0)
-    // The explorer marks the unsaved device too: `* canopen_1`.
-    const reopen = () =>
-      page
+    // The explorer ignores a click on the leaf it has selected, so select another leaf first.
+    // It marks the unsaved device too: `* canopen_1`.
+    const reopen = async () => {
+      await page.getByText('main', { exact: true }).filter({ visible: true }).first().click()
+      await page
         .getByText(/^(\* )?canopen_1$/)
         .filter({ visible: true })
         .first()
         .click()
+    }
     await reopen()
     await expect(networkTab).toHaveCount(1)
     await expect(nodeName).toHaveValue('io2_edited')
