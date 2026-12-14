@@ -470,7 +470,7 @@ const PdoCard = ({
                     : 'Master side; 0 for none'
               }
               disabled={!pdo.exchanged}
-              className='w-[140px]'
+              className='w-[140px] [&>.canopen-hint]:min-h-[3.25rem]'
               onCommit={(receiveTimeoutMs) => onChange({ ...pdo, receiveTimeoutMs })}
             />
           </>

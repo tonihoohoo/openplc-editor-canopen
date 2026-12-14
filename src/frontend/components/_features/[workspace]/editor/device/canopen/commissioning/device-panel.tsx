@@ -24,6 +24,7 @@ import {
 } from '@root/middleware/shared/utils/canopen'
 import { useMemo, useRef, useState } from 'react'
 
+import { decimalInput } from '../decimal-input'
 import { DeviceMemoryCard } from '../device-memory-card'
 import { OnlineTab } from '../online-tab'
 import {
@@ -290,7 +291,7 @@ const LssCard = ({ device, list, file, online, bitrate, onReopen, vendorName }: 
   const noAddress = address ? null : 'Its LSS address (0x1018 sub 1-4) could not be read.'
 
   const setId = async () => {
-    const id = Number(newId)
+    const id = decimalInput(newId) ?? NaN
     const refusal = nodeIdRefusal(list, device, id)
     if (refusal) return setOutcome({ text: refusal, error: true })
     if (!address) return

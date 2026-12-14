@@ -20,7 +20,14 @@ import { addressNewCanopenEntries, nextFreeBytes } from '../stable-addresses'
 import { validateCanopenProject } from '../validate-canopen-config'
 import { canopenDevice, configWith, genericIoEds, genericNode } from './fixtures/helpers'
 
-const CAPS = { pinMapping: false, vppIo: false, modbusTcpMaster: false, modbusRtuMaster: false, ethercat: true }
+const CAPS = {
+  pinMapping: false,
+  vppIo: false,
+  modbusTcpMaster: false,
+  modbusRtuMaster: false,
+  ethercat: false,
+  canopen: true,
+}
 
 /** Node 2 with its first input (0x6000:1 at %IB1) switched to bits, the bits placed from `pool`. */
 function splitInput(node: CanopenNode = genericNode(2)): { before: CanopenConfig; after: CanopenConfig } {

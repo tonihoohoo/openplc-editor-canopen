@@ -29,6 +29,7 @@ const ALL_ACTIVE: AddressProducerCapabilities = {
   modbusTcpMaster: true,
   modbusRtuMaster: true,
   ethercat: true,
+  canopen: true,
 }
 
 /** A located variable, with the fields `PLCVariable` requires filled in.

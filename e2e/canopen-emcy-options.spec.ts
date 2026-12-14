@@ -6,20 +6,14 @@
  *
  * Needs a production build plus the preload copy; see "Electron e2e" in CLAUDE.md.
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { builtCanopen, readCurrentBuild } from './helpers/canopen-project'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { expect, type Locator, test } from '@playwright/test'
 
-import {
-  buildFromMenu,
-  findFile,
-  launch,
-  PROJECT_NAME,
-  quitApp,
-  writeEthercatProject,
-} from './helpers/ethercat-project'
+import { launch, PROJECT_NAME, quitApp, writeEthercatProject } from './helpers/ethercat-project'
 import { shot } from './helpers/canopen-shots'
 
 const EDS_TEXT = readFileSync(
@@ -112,10 +106,8 @@ test('emergency settings follow the EDS and greyed-out options say why', async (
     await expect(page.getByText('Nodes whose device file has no 0x1014 get it off')).toBeVisible()
     await shot(page, 'emcy-4-network-defaults')
 
-    await buildFromMenu(page, 'Build only')
     const build = join(project, 'build')
-    await expect.poll(() => findFile(build, 'canopen.json') !== undefined, { timeout: 180000 }).toBe(true)
-    const conf: unknown = JSON.parse(readFileSync(findFile(build, 'canopen.json') ?? '', 'utf-8'))
+    const conf: unknown = await builtCanopen(page, build)
     expect(conf).toMatchObject({
       networks: [
         {
@@ -129,4 +121,29 @@ test('emergency settings follow the EDS and greyed-out options say why', async (
   } finally {
     await quitApp(app, page)
   }
+})
+
+test('configuration reader rejects stale and malformed files and waits for a complete output', async ({}, info) => {
+  const build = info.outputPath('build')
+  mkdirSync(build, { recursive: true })
+  const file = join(build, 'canopen.json')
+  const write = (text: string) => writeFileSync(file, text)
+  const complete = { emcy: { enabled: true } }
+  const parsed = await readCurrentBuild(
+    build,
+    async () => {
+      write('')
+      setTimeout(() => write('{"emcy":'), 25)
+      setTimeout(() => write(JSON.stringify(complete)), 180)
+    },
+    4000,
+  )
+  expect(parsed).toEqual(complete)
+  expect(parsed).not.toMatchObject({ emcy: { enabled: false } })
+  await expect(readCurrentBuild(build, async () => {}, 500)).rejects.toThrow(/Stale CANopen/)
+  const broken = info.outputPath('broken')
+  mkdirSync(broken)
+  await expect(
+    readCurrentBuild(broken, async () => writeFileSync(join(broken, 'canopen.json'), '{'), 500),
+  ).rejects.toThrow(/JSON|property name/i)
 })

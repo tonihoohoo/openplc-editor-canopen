@@ -7,7 +7,7 @@
  *
  * Needs a production build plus the preload copy; see "Electron e2e" in CLAUDE.md.
  */
-import { readFileSync } from 'node:fs'
+import { builtCanopen } from './helpers/canopen-project'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -15,7 +15,7 @@ import { expect, test } from '@playwright/test'
 
 import { addNode, EDS, EMPTY_STATION, openNetwork, windowSize } from './helpers/canopen-project'
 import { keyView, shot } from './helpers/canopen-shots'
-import { buildFromMenu, findFile, launch, quitApp, writeEthercatProject } from './helpers/ethercat-project'
+import { launch, quitApp, writeEthercatProject } from './helpers/ethercat-project'
 
 test('a node is removed only after the user confirms', async () => {
   test.setTimeout(300000)
@@ -60,10 +60,8 @@ test('a node is removed only after the user confirms', async () => {
     await shot(page, 'remove-node-removed')
 
     // The program reads node 1's inputs only, so the build still goes through.
-    await buildFromMenu(page, 'Build only')
     const build = join(project, 'build')
-    await expect.poll(() => findFile(build, 'canopen.json') !== undefined, { timeout: 180000 }).toBe(true)
-    const conf: unknown = JSON.parse(readFileSync(findFile(build, 'canopen.json') ?? '', 'utf-8'))
+    const conf: unknown = await builtCanopen(page, build)
     expect(conf).toMatchObject({ networks: [{ nodes: [{ node_id: 1 }] }] })
   } finally {
     await quitApp(app, page)

@@ -1,4 +1,5 @@
 import { ChevronDownIcon, ChevronRightIcon, InfoCircledIcon, PlusIcon, TrashIcon } from '@radix-ui/react-icons'
+import { useCanopenDraft } from '@root/frontend/hooks/use-canopen-draft'
 import { cn } from '@root/frontend/utils/cn'
 import type {
   CanopenSlaveBit,
@@ -468,7 +469,7 @@ const ObjectRow = ({
         <tr>
           <td colSpan={columns} className='px-2 pb-1.5'>
             {problems.map((p) => (
-              <p key={p} role='alert' className='text-[10px] text-red-600 dark:text-red-400'>
+              <p key={p} role='alert' className='text-xs text-red-600 dark:text-red-400'>
                 {p}
               </p>
             ))}
@@ -629,11 +630,12 @@ const GroupField = ({ config, object, change }: DetailsStripProps) => {
   const [error, setError] = useState<string | null>(null)
   const listId = `canopen-slave-groups-${object.id}`
   useEffect(() => setText(object.group ?? ''), [object.group])
-  const commit = () => {
+  const commit = (saving = false) => {
     const next = text.trim()
     if (next === (object.group ?? '')) return
     if (next.length > SLAVE_MAX_GROUP) {
       setError(`At most ${SLAVE_MAX_GROUP} characters.`)
+      if (saving) return false
       setText(object.group ?? '')
       return
     }
@@ -641,6 +643,10 @@ const GroupField = ({ config, object, change }: DetailsStripProps) => {
     const known = slaveGroups(config).find((g) => g.toLowerCase() === next.toLowerCase())
     change({ group: next === '' ? undefined : (known ?? next) })
   }
+  const draftRef = useCanopenDraft<HTMLInputElement>(commit, text.trim() !== (object.group ?? ''), () => {
+    setText(object.group ?? '')
+    setError(null)
+  })
   return (
     <label className='flex flex-col gap-1'>
       <span className={labelClassName}>Group</span>
@@ -651,7 +657,8 @@ const GroupField = ({ config, object, change }: DetailsStripProps) => {
         value={text}
         placeholder='none'
         onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
+        ref={draftRef}
+        onBlur={() => commit()}
         onKeyDown={(e) => {
           if (e.key === 'Enter') commit()
         }}
@@ -663,7 +670,7 @@ const GroupField = ({ config, object, change }: DetailsStripProps) => {
         ))}
       </datalist>
       {error ? (
-        <span className='text-[10px] text-red-600 dark:text-red-400'>{error}</span>
+        <span className='text-xs text-red-600 dark:text-red-400'>{error}</span>
       ) : (
         <span className={hintClassName}>XDD parameter group; a master lists the objects by it</span>
       )}

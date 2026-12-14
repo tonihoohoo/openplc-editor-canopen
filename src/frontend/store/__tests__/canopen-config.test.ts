@@ -21,6 +21,7 @@ const RUNTIME_V4: BoardInfo = {
     vppIo: false,
     modbusTcpMaster: true,
     ethercat: true,
+    canopen: true,
     modbusTcpServer: true,
     opcuaServer: true,
     s7Server: true,
@@ -88,7 +89,14 @@ describe('CANopen device in the project store', () => {
     store.getState().projectActions.updateCanopenConfig('CANopen_1', configWith(node))
     const pool = buildAddressPool(
       { pinMapping: { pins: [] }, remoteDevices: store.getState().project.data.remoteDevices },
-      { pinMapping: false, vppIo: false, modbusTcpMaster: true, modbusRtuMaster: false, ethercat: true },
+      {
+        pinMapping: false,
+        vppIo: false,
+        modbusTcpMaster: true,
+        modbusRtuMaster: false,
+        ethercat: false,
+        canopen: true,
+      },
     )
     const registry = buildAliasRegistry(pool)
     expect(registry.byAlias.get('io2_state')).toMatchObject({
@@ -97,7 +105,14 @@ describe('CANopen device in the project store', () => {
     })
     const off = buildAddressPool(
       { pinMapping: { pins: [] }, remoteDevices: [canopenDevice('CANopen_1', configWith(node))] },
-      { pinMapping: false, vppIo: false, modbusTcpMaster: true, modbusRtuMaster: false, ethercat: false },
+      {
+        pinMapping: false,
+        vppIo: false,
+        modbusTcpMaster: true,
+        modbusRtuMaster: false,
+        ethercat: false,
+        canopen: false,
+      },
     )
     expect(off.byAddress.size).toBe(0)
   })

@@ -200,6 +200,9 @@ export interface TargetCapabilities {
   /** EtherCAT slaves. */
   ethercat: boolean
 
+  /** CANopen master and slave. */
+  canopen: boolean
+
   /* ---------------------------------------------------------------
    * Server protocols — expose existing IEC addresses to external
    * clients. They don't produce addresses, so they don't enter the
@@ -340,7 +343,7 @@ export interface TargetCapabilities {
 /** The flags that decide which producers claim IEC addresses. */
 export type AddressProducerCapabilities = Pick<
   TargetCapabilities,
-  'pinMapping' | 'vppIo' | 'modbusTcpMaster' | 'modbusRtuMaster' | 'ethercat'
+  'pinMapping' | 'vppIo' | 'modbusTcpMaster' | 'modbusRtuMaster' | 'ethercat' | 'canopen'
 >
 
 /**

@@ -89,7 +89,7 @@ const Project = () => {
 
   const targetCaps = useTargetCapabilities()
   const masterProfile = useModbusMasterProfile()
-  const canHostRemoteIo = canHostModbusMaster(masterProfile) || targetCaps.ethercat
+  const canHostRemoteIo = canHostModbusMaster(masterProfile) || targetCaps.ethercat || targetCaps.canopen
 
   // Get VPP vendor screens from the currently selected board
   const deviceBoard = useOpenPLCStore((s) => s.deviceDefinitions.configuration.deviceBoard)

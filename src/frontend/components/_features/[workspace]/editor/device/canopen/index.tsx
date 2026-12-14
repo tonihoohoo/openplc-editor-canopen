@@ -1,3 +1,5 @@
+import './classic-skin.css'
+
 import * as Tabs from '@radix-ui/react-tabs'
 import { toast } from '@root/frontend/components/_features/[app]/toast/use-toast'
 import { APP_VERSION } from '@root/frontend/data/constants/app-version'
@@ -6,6 +8,7 @@ import { useCanopenOnline } from '@root/frontend/hooks/use-canopen-online'
 import { useCanopenOnlineReads } from '@root/frontend/hooks/use-canopen-online-reads'
 import { useCanopenStatus } from '@root/frontend/hooks/use-canopen-status'
 import { useIsEditingLocked } from '@root/frontend/hooks/use-editing-lock'
+import { recordCanopenChange } from '@root/frontend/services/canopen-history'
 import { useOpenPLCStore, useOpenPLCStoreApi } from '@root/frontend/store'
 import { selectIsEditingLocked } from '@root/frontend/store/slices/workspace/selectors'
 import { cn } from '@root/frontend/utils/cn'
@@ -52,7 +55,8 @@ import {
   withStoredFile,
 } from '@root/middleware/shared/utils/canopen'
 import { describeAliasRejection, validateAliasEdit } from '@root/middleware/shared/utils/iec-address'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { DeviceFileDialog, type DeviceFileRequest, ExportDialog } from './device-file-dialogs'
 import { DbcExportOptionsCard, HtmlExportOptionsCard } from './export-options'
@@ -216,6 +220,10 @@ const CanopenEditor = () => {
   const [removing, setRemoving] = useState<CanopenNode | null>(null)
   const selected = config.nodes.find((n) => n.id === selectedId) ?? config.nodes[0]
 
+  const [trail, setTrail] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    setTrail(document.getElementById('canopen-node-crumb'))
+  }, [deviceName])
   const cycleUs = useMemo(() => plcCycleUs(tasks), [tasks])
   const checks = useMemo(() => checkCanopenNetwork(config, cycleUs), [config, cycleUs])
   // Errors without a check of their own; the checks are listed with their fixes.
@@ -256,7 +264,7 @@ const CanopenEditor = () => {
         toast({ title: 'Cannot change the CANopen network', description: result.message, variant: 'fail' })
         return
       }
-      state.sharedWorkspaceActions.handleFileAndWorkspaceSavedState(deviceName)
+      recordCanopenChange(store, 'master', deviceName, current)
     },
     [store, deviceName],
   )
@@ -397,13 +405,22 @@ const CanopenEditor = () => {
     <div
       aria-label='CANopen editor container'
       {...{ [SCROLLER_ATTRIBUTE]: '' }}
-      className='flex h-full w-full flex-col overflow-auto p-4 pb-[calc(1rem+var(--canopen-keep-slack,0px))] [container-type:size] [scroll-padding-top:3rem] [scrollbar-gutter:stable]'
+      className='canopen-page flex h-full w-full flex-col overflow-auto p-4 pb-[calc(1rem+var(--canopen-keep-slack,0px))] [container-type:size] [scroll-padding-top:3rem] [scrollbar-gutter:stable]'
     >
       <div className='mb-4 shrink-0'>
         <div className='flex items-start justify-between gap-6'>
           <div className='min-w-0'>
             <h2 className='text-lg font-semibold text-neutral-1000 dark:text-neutral-100'>
               CANopen network: {deviceName}
+              {trail &&
+                selected &&
+                tab === 'nodes' &&
+                createPortal(
+                  <span className='block truncate text-xs' title={selected.name}>
+                    › {selected.nodeId} · {selected.name}
+                  </span>,
+                  trail,
+                )}
             </h2>
             <p className={cn('text-sm text-neutral-600 dark:text-neutral-400', !on && 'opacity-50')}>
               {config.network.interface}

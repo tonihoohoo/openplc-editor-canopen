@@ -437,7 +437,7 @@ const PdoCard = ({ config, pdo, pdos, problems, warnings, shown, commit }: PdoCa
         )}
       </div>
       {problems.map((p) => (
-        <p key={p} role='alert' className='text-[10px] text-red-600 dark:text-red-400'>
+        <p key={p} role='alert' className='text-xs text-red-600 dark:text-red-400'>
           {p}
         </p>
       ))}

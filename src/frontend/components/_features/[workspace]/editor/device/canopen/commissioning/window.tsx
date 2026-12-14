@@ -1,7 +1,11 @@
+import '../classic-skin.css'
+
 import { CloseIcon } from '@root/frontend/assets/icons/interface/Close'
 import { Modal, ModalContent, ModalTitle } from '@root/frontend/components/_molecules/modal'
 import { type CanopenCommissioning, useCanopenCommissioning } from '@root/frontend/hooks/use-canopen-commissioning'
+import { useOpenPLCStoreApi } from '@root/frontend/store'
 import { useOpenPLCStore } from '@root/frontend/store'
+import { CreateEditorObjectFromTab } from '@root/frontend/store/slices/tabs/utils'
 import { cn } from '@root/frontend/utils/cn'
 import type { CanopenCanInterface } from '@root/middleware/shared/ports/canopen-online'
 import type { CanopenConfig } from '@root/middleware/shared/ports/canopen-types'
@@ -23,7 +27,7 @@ import {
   vendorNameOf,
   visibleString,
 } from '@root/middleware/shared/utils/canopen'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   cardClassName,
@@ -82,13 +86,41 @@ export const CanopenCommissioningWindow = () => {
   const onOpenChange = useOpenPLCStore((s) => s.modalActions.onOpenChange)
   const c = useCanopenCommissioning()
   const [asking, setAsking] = useState(false)
+  const store = useOpenPLCStoreApi()
+  const keep = useRef<HTMLButtonElement>(null)
+  const initiator = useRef<HTMLElement | null>(null)
+  const cancel = () => {
+    setAsking(false)
+    initiator.current?.focus()
+  }
+  useEffect(() => {
+    if (asking && (c.bus.state === 'closed' || c.block)) setAsking(false)
+  }, [asking, c.bus.state, c.block])
+  const configure = () => {
+    const { tabsActions, editorActions } = store.getState()
+    const tab = {
+      name: 'Configuration',
+      path: '/device/configuration',
+      elementType: { type: 'device', derivation: 'configuration' },
+    } as const
+    tabsActions.updateTabs(tab)
+    const editor = CreateEditorObjectFromTab(tab)
+    editorActions.addModel(editor)
+    editorActions.setEditor(editor)
+    close()
+  }
   const close = () => {
     setAsking(false)
     c.close()
     onOpenChange('canopen-commissioning', false)
   }
   /** Closes at once while the bus is closed; asks first while it is open, opening or being taken over. */
-  const requestClose = () => (c.bus.state === 'closed' ? close() : setAsking(true))
+  const requestClose = () => {
+    if (asking) return
+    if (c.bus.state === 'closed') return close()
+    initiator.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setAsking(true)
+  }
   return (
     <Modal open={isOpen} onOpenChange={(open) => !open && requestClose()}>
       <ModalContent
@@ -97,7 +129,10 @@ export const CanopenCommissioningWindow = () => {
           e.preventDefault()
           requestClose()
         }}
-        className='flex h-[88vh] max-h-[88vh] w-[1180px] max-w-[96vw] flex-col gap-3 p-5'
+        className={cn(
+          'canopen-page flex max-h-[88vh] max-w-[96vw] flex-col gap-3 p-5',
+          !c.block && 'h-[88vh] w-[1180px]',
+        )}
         data-testid='canopen-commissioning'
       >
         <div className='relative flex items-start justify-between gap-3'>
@@ -114,31 +149,58 @@ export const CanopenCommissioningWindow = () => {
             <CloseIcon className='h-4 w-4 stroke-brand hover:cursor-pointer' />
           </button>
           {asking ? (
-            <div
-              role='alertdialog'
-              aria-label='Close the window?'
-              className='absolute inset-x-0 top-full z-10 mt-2 flex flex-wrap items-center gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-neutral-850 shadow-md dark:border-amber-700 dark:bg-amber-950 dark:text-neutral-200'
-              data-testid='canopen-com-close-confirm'
+            <Modal
+              open
+              onOpenChange={(open) => {
+                if (!open) cancel()
+              }}
             >
-              <span className='min-w-0 flex-1'>
-                Close the window? The bus closes and the devices found are cleared. Devices keep what was written and
-                stored in them.
-              </span>
-              <button type='button' className={primaryButtonClassName} onClick={close}>
-                Close the window
-              </button>
-              <button type='button' className={secondaryButtonClassName} onClick={() => setAsking(false)}>
-                Keep it open
-              </button>
-            </div>
+              <ModalContent
+                onOpenAutoFocus={(e) => {
+                  e.preventDefault()
+                  keep.current?.focus()
+                }}
+                onCloseAutoFocus={(e) => {
+                  e.preventDefault()
+                  initiator.current?.focus()
+                }}
+                onInteractOutside={(e) => e.preventDefault()}
+                role='alertdialog'
+                aria-label='Close the window?'
+                className='canopen-hint text-sm text-neutral-850 dark:text-neutral-200'
+                data-testid='canopen-com-close-confirm'
+              >
+                <span className='min-w-0 flex-1'>
+                  Close the window? The bus closes and the devices found are cleared. Devices keep what was written and
+                  stored in them.
+                </span>
+                <button type='button' className={primaryButtonClassName} onClick={close}>
+                  Close the window
+                </button>
+                <button type='button' className={secondaryButtonClassName} ref={keep} onClick={cancel}>
+                  Keep it open
+                </button>
+              </ModalContent>
+            </Modal>
           ) : null}
         </div>
-        <p className={hintClassName}>
-          One device at a time: find it, give it a node ID or bit rate, read and write its objects, save its parameters,
-          and add it to the project. Works while the PLC is stopped, apart from the project's networks.
-        </p>
+        {!c.block && (
+          <p className={hintClassName}>
+            One device at a time: find it, give it a node ID or bit rate, read and write its objects, save its
+            parameters, and add it to the project. Works while the PLC is stopped, apart from the project's networks.
+          </p>
+        )}
+        {c.block === 'not_connected' && (
+          <button type='button' className={primaryButtonClassName} onClick={configure}>
+            Open Device → Configuration
+          </button>
+        )}
         {c.block ? (
-          <p className='text-sm text-neutral-850 dark:text-neutral-200' role='status' data-testid='canopen-com-block'>
+          <p
+            className='canopen-hint text-sm text-neutral-850 dark:text-neutral-200'
+            role='status'
+            data-testid='canopen-com-block'
+          >
             {BLOCK_TEXT[c.block]}
           </p>
         ) : (
@@ -288,7 +350,7 @@ const CommissioningBody = ({ c }: { c: CanopenCommissioning }) => {
           <button
             type='button'
             className={primaryButtonClassName}
-            disabled={bus.state !== 'closed' || iface.trim() === ''}
+            disabled={c.transition !== 'idle' || bus.state !== 'closed' || iface.trim() === ''}
             onClick={() => c.open(iface.trim(), bitrate)}
             data-testid='canopen-com-open'
           >
@@ -313,17 +375,28 @@ const CommissioningBody = ({ c }: { c: CanopenCommissioning }) => {
           data-testid='canopen-com-bus-state'
           title={c.error ?? undefined}
         >
-          {c.error
-            ? c.error
-            : open
-              ? `Open on ${bus.iface} at ${kbit(bus.bitrate)}. The bus closes when this window closes or the PLC starts.`
-              : bus.state === 'opening'
-                ? `Opening ${iface.trim()}...`
-                : links === null && c.listsInterfaces
-                  ? "The bus is closed. Reading the runtime's CAN interfaces..."
-                  : c.listsInterfaces && links !== null && links.length === 0
-                    ? 'The bus is closed. The runtime has no CAN interface; type the name of one.'
-                    : 'The bus is closed.'}
+          {c.transition === 'unknown' ? (
+            <>
+              Service status unknown.{' '}
+              <button type='button' className={secondaryButtonClassName} onClick={c.refreshStatus}>
+                Refresh status
+              </button>
+            </>
+          ) : c.transition === 'pending' && bus.state === 'closed' ? (
+            'Finishing the previous service request…'
+          ) : c.error ? (
+            c.error
+          ) : open ? (
+            `Open on ${bus.iface} at ${kbit(bus.bitrate)}. The bus closes when this window closes or the PLC starts.`
+          ) : bus.state === 'opening' ? (
+            `Opening ${iface.trim()}...`
+          ) : links === null && c.listsInterfaces ? (
+            "The bus is closed. Reading the runtime's CAN interfaces..."
+          ) : c.listsInterfaces && links !== null && links.length === 0 ? (
+            'The bus is closed. The runtime has no CAN interface; type the name of one.'
+          ) : (
+            'The bus is closed.'
+          )}
         </p>
       </div>
 
@@ -370,6 +443,7 @@ const CommissioningBody = ({ c }: { c: CanopenCommissioning }) => {
                     setHighlight(null)
                     setSelected(d.key)
                   }}
+                  aria-current={d.key === selected ? 'true' : undefined}
                   data-testid={`canopen-com-device-${d.key}`}
                   className={cn(
                     'flex w-full flex-col rounded-md border px-3 py-2 text-left',
@@ -478,11 +552,12 @@ const DeviceRow = ({
       </>
     )
   const { serialNumber, revision, vendorId } = device.scan
+  // Serial first: it tells two devices of one product apart when the line is cut.
   const detail = [
-    file ? `File ${file.fileName}` : 'No device file in the project',
+    serialNumber !== null ? `Serial ${hex(serialNumber, 8)}` : null,
+    file ? `file ${file.fileName}` : 'no device file in the project',
     !file && names.read && vendorId !== null ? vendor(vendorId) : null,
     revision !== null ? `revision ${hex(revision, 8)}` : null,
-    serialNumber !== null ? `serial ${hex(serialNumber, 8)}` : null,
   ]
     .filter(Boolean)
     .join(', ')

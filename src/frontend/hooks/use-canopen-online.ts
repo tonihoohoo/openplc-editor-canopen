@@ -6,6 +6,7 @@ import type { CanopenConfig } from '../../middleware/shared/ports/canopen-types'
 import { useRuntime } from '../../middleware/shared/providers'
 import { type CanopenOnline, createCanopenOnline, nmtCommandTarget } from '../../middleware/shared/utils/canopen'
 import { useOpenPLCStore } from '../store'
+import { useCanopenService } from './use-canopen-service'
 import type { CanopenLiveStatus } from './use-canopen-status'
 
 const STALE_READS = 3
@@ -74,6 +75,10 @@ export function useCanopenOnline(
   live: CanopenLiveStatus | null,
 ): CanopenOnlineContext | null {
   const runtime = useRuntime()
+  const { service: lease } = useCanopenService()
+  const session = useOpenPLCStore((s) => s.runtimeConnection.jwtToken)
+  const ip = useOpenPLCStore((s) => s.runtimeConnection.ipAddress)
+  const connected = useOpenPLCStore((s) => s.runtimeConnection.connectionStatus)
   const plcRunning = useOpenPLCStore((s) => s.runtimeConnection.plcStatus === 'RUNNING')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -114,11 +119,15 @@ export function useCanopenOnline(
     const { network, nodes } = configRef.current
     setBusy(true)
     setError(null)
-    const opening = base
-      .openService(
-        deviceName,
-        network,
-        nodes.map((n) => n.nodeId),
+    const opening = lease
+      .open(
+        () =>
+          base.openService(
+            deviceName,
+            network,
+            nodes.map((n) => n.nodeId),
+          ),
+        () => base.closeService(),
       )
       .then((r): number | string => {
         if (!r.ok) {
@@ -138,7 +147,7 @@ export function useCanopenOnline(
       })
     openingRef.current = opening
     return opening
-  }, [base, deviceName])
+  }, [base, deviceName, lease])
 
   const client = useMemo(() => {
     if (!base) return null
@@ -180,25 +189,34 @@ export function useCanopenOnline(
 
   const requestedNmt = useCallback((node: number) => (requests.get(node) ?? requests.get(0))?.command, [requests])
 
+  useEffect(() => {
+    openIndexRef.current = null
+    openedRef.current = false
+    setOpened(false)
+    setRequests(new Map())
+    setError(null)
+  }, [session, ip, connected])
+
   // Service mode that ended on the runtime (PLC start, idle close) is no longer this editor's.
   useEffect(() => {
-    if (opened && live && !serviceRuns && !busy && openIndexRef.current === null) {
+    if (opened && live && !live.stale && !serviceRuns && !busy && openIndexRef.current === null) {
       setOpened(false)
       openedRef.current = false
+      lease.forget()
     }
-  }, [opened, live, serviceRuns, busy])
+  }, [opened, live, serviceRuns, busy, lease])
   // Once the status shows service mode, its index comes from there.
   useEffect(() => {
     if (serviceRuns) openIndexRef.current = null
   }, [serviceRuns])
 
   const closeBus = useCallback(() => {
-    if (!base || !openedRef.current) return
+    if (!base || (!openedRef.current && !openingRef.current)) return
     openedRef.current = false
     openIndexRef.current = null
     setOpened(false)
-    void base.closeService().then(() => refreshRef.current())
-  }, [base])
+    void lease.close().then(() => refreshRef.current())
+  }, [base, lease])
 
   // A PLC start ends service mode on the runtime; this editor forgets its opening.
   useEffect(() => {
@@ -219,9 +237,9 @@ export function useCanopenOnline(
 
   useEffect(
     () => () => {
-      if (openedRef.current && base) void base.closeService()
+      void lease.close()
     },
-    [base],
+    [base, lease],
   )
 
   if (!client || !live || !hasSdo) return null

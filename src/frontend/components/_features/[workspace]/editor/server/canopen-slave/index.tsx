@@ -1,9 +1,12 @@
+import '../../device/canopen/classic-skin.css'
+
 import * as Tabs from '@radix-ui/react-tabs'
 import { toast } from '@root/frontend/components/_features/[app]/toast/use-toast'
 import { useAliasRegistry } from '@root/frontend/hooks/use-alias-registry'
 import { useCanopenExpertView } from '@root/frontend/hooks/use-canopen-expert-view'
 import { type CanopenSlaveLiveStatus, useCanopenSlaveStatus } from '@root/frontend/hooks/use-canopen-status'
 import { useIsEditingLocked } from '@root/frontend/hooks/use-editing-lock'
+import { recordCanopenChange } from '@root/frontend/services/canopen-history'
 import { useOpenPLCStore, useOpenPLCStoreApi } from '@root/frontend/store'
 import { selectIsEditingLocked } from '@root/frontend/store/slices/workspace/selectors'
 import { cn } from '@root/frontend/utils/cn'
@@ -220,7 +223,7 @@ const CanopenSlaveEditor = () => {
         toast({ title: 'Cannot change the CANopen slave', description: result.message, variant: 'fail' })
         return
       }
-      state.sharedWorkspaceActions.handleFileAndWorkspaceSavedState(name)
+      recordCanopenChange(store, 'slave', name, current)
     },
     [store, name],
   )
@@ -328,7 +331,7 @@ const CanopenSlaveEditor = () => {
   return (
     <div
       aria-label='CANopen slave editor container'
-      className='flex h-full w-full flex-col overflow-auto p-4 [scrollbar-gutter:stable]'
+      className='canopen-page flex h-full w-full flex-col overflow-auto p-4 [scrollbar-gutter:stable]'
     >
       <div className='mb-4 flex shrink-0 items-start justify-between gap-6'>
         <div className='min-w-0'>

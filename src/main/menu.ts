@@ -379,7 +379,7 @@ export default class MenuBuilder {
           click: () => this.handleRetrieveProject(),
         },
         {
-          label: 'CANopen device commissioning...',
+          label: i18n.t('menu:file.submenu.commissionCanopen'),
           click: () => this.handleCanopenCommissioning(),
           enabled: this.projectOpen,
         },
@@ -702,7 +702,7 @@ export default class MenuBuilder {
             click: () => this.handleRetrieveProject(),
           },
           {
-            label: 'CANopen device commissioning...',
+            label: i18n.t('menu:file.submenu.commissionCanopen'),
             click: () => this.handleCanopenCommissioning(),
             enabled: this.projectOpen,
           },

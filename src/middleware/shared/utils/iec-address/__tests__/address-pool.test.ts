@@ -347,3 +347,31 @@ describe('byte addresses', () => {
     expect(nextFreeAddress(pool, '%QB', false, undefined, new Set(['%QB1']))).toBe('%QB2')
   })
 })
+
+it('keeps master and slave claims independent of EtherCAT when switching targets', () => {
+  const iecLocation = '%QX0.0'
+  const inputs: PoolInputs = {
+    pinMapping: { pins: [{ address: iecLocation }] },
+    servers: [
+      { name: 'slave', protocol: 'canopen-slave', canopenSlaveConfig: { objects: [{ id: 'one', iecLocation }] } },
+    ],
+    remoteDevices: [
+      {
+        name: 'bus',
+        canopenConfig: { nodes: [{ name: 'io', tpdos: [{ entries: [{ channelId: 'ch', iecLocation }] }] }] },
+      },
+    ],
+  }
+  const active = { ...v4Caps, pinMapping: true, ethercat: false, canopen: true }
+  expect(buildAddressPool(inputs, active).conflicts[0].sources.map((s) => s.kind)).toEqual([
+    'pin-mapping',
+    'canopen',
+    'canopen',
+  ])
+  expect(buildAddressPool(inputs, { ...active, ethercat: true, canopen: false }).conflicts).toHaveLength(0)
+  expect(buildAddressPool(inputs, active).conflicts[0].sources.map((s) => s.kind)).toEqual([
+    'pin-mapping',
+    'canopen',
+    'canopen',
+  ])
+})

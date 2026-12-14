@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
+import { canopenHistoryCommand } from '@root/frontend/services/canopen-history'
 import type { OpenPLCStore } from '@root/frontend/store'
 import { createStoreWrapper, createTestStore } from '@root/frontend/store/testing'
 import { getMemoryState } from '@root/frontend/utils/toast'
@@ -141,15 +142,23 @@ describe('CanopenEditor', () => {
   it('changes the node ID and moves the predefined COB-IDs with it', async () => {
     await importEds()
     const field = await screen.findByLabelText('Node ID')
-    fireEvent.change(field, { target: { value: '5' } })
+    fireEvent.change(field, { target: { value: '010' } })
     fireEvent.blur(field)
-    expect(config()?.nodes[0].nodeId).toBe(5)
-    expect(config()?.nodes[0].tpdos[0].cobId).toBe(0x185)
+    expect(config()?.nodes[0].nodeId).toBe(10)
+    expect(config()?.nodes[0].tpdos[0].cobId).toBe(0x18a)
+    act(() => {
+      canopenHistoryCommand(store, 'undo')
+    })
+    expect(config()?.nodes[0].nodeId).toBe(1)
+    act(() => {
+      canopenHistoryCommand(store, 'redo')
+    })
+    expect(config()?.nodes[0].nodeId).toBe(10)
 
     fireEvent.change(field, { target: { value: '127' } })
     fireEvent.blur(field)
     expect(screen.getByText('The master uses this node ID.')).toBeTruthy()
-    expect(config()?.nodes[0].nodeId).toBe(5)
+    expect(config()?.nodes[0].nodeId).toBe(10)
   })
 
   it('maps an object into a PDO again, stops exchanging it, removes it and adds it back', async () => {

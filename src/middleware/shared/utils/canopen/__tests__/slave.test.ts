@@ -288,7 +288,14 @@ describe('CANopen slave model', () => {
   it('gives new objects the lowest free address and keeps the others', () => {
     const pool = buildAddressPool(
       { servers: [server(io())] },
-      { pinMapping: false, vppIo: false, modbusTcpMaster: false, modbusRtuMaster: false, ethercat: true },
+      {
+        pinMapping: false,
+        vppIo: false,
+        modbusTcpMaster: false,
+        modbusRtuMaster: false,
+        ethercat: false,
+        canopen: true,
+      },
     )
     const prev = io()
     const next = { ...prev, objects: [...prev.objects, obj({ id: 'n', subIndex: 9, iecLocation: '%IW' })] }

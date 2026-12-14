@@ -384,11 +384,17 @@ const Board = memo(function () {
         serialPorts: targetBoardInfo?.serialPorts,
       })
 
-      const losingServers = hasServers && targetCantHostServers
+      const losingServers =
+        hasServers &&
+        servers.some((s) => (s.protocol === 'canopen-slave' ? !targetCaps.canopen : targetCantHostServers))
       const losingRemoteIo = (remoteDevices ?? []).some(
         (device) =>
           !refusedDevices.includes(device.name) &&
-          (isModbusRemoteDevice(device) ? !targetHostsMaster : !targetCaps.ethercat),
+          (isModbusRemoteDevice(device)
+            ? !targetHostsMaster
+            : device.protocol === 'canopen'
+              ? !targetCaps.canopen
+              : !targetCaps.ethercat),
       )
 
       if (losingServers || losingRemoteIo || refusedDevices.length > 0) {

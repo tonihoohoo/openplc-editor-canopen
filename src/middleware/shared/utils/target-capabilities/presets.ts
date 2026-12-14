@@ -35,6 +35,7 @@ export const ALL_ADDRESS_PRODUCERS_ACTIVE: AddressProducerCapabilities = {
   modbusTcpMaster: true,
   modbusRtuMaster: true,
   ethercat: true,
+  canopen: true,
 }
 
 /**
@@ -135,6 +136,7 @@ export const SIMULATOR_CAPABILITIES: TargetCapabilities = {
   modbusTcpMaster: true,
   modbusRtuMaster: true,
   ethercat: true,
+  canopen: true,
   modbusTcpServer: true,
   // The Simulator runs no Modbus slave at all — the flags are UX, so a
   // project authored for another target keeps its server config while the
@@ -169,6 +171,7 @@ export const RUNTIME_V3_CAPABILITIES: TargetCapabilities = {
   modbusTcpMaster: false,
   modbusRtuMaster: false,
   ethercat: false,
+  canopen: false,
   modbusTcpServer: false,
   modbusRtuServer: false,
   opcuaServer: false,
@@ -204,6 +207,7 @@ export const RUNTIME_V4_CAPABILITIES: TargetCapabilities = {
   modbusTcpMaster: true,
   modbusRtuMaster: true,
   ethercat: true,
+  canopen: true,
   modbusTcpServer: true,
   // The Runtime v4 Modbus slave plugin is a TCP listener; there is no serial
   // path in it.
@@ -235,6 +239,7 @@ export const ARDUINO_CLI_CAPABILITIES: TargetCapabilities = {
   modbusTcpMaster: false,
   modbusRtuMaster: true,
   ethercat: false,
+  canopen: false,
   // The baremetal firmware serves both, gated by the VPP Modbus screen's
   // per-transport toggles. These read `false` until DOPE-442 because the
   // config lived in a vendor screen the Servers UX could not see; now that

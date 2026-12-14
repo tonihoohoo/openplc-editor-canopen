@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react'
 
 import { useAccelerator, useCapabilities, useProject, useTheme, useWindow } from '../../../middleware/shared/providers'
+import { canopenHistoryCommand } from '../../services/canopen-history'
 import { executeExportPlcopen } from '../../services/export-actions'
 import { openDiagnosticsTab } from '../../services/io-diagnostics/open-tab'
 import { requestAppRefresh } from '../../services/refresh-app'
@@ -247,9 +248,10 @@ const AcceleratorHandler = () => {
   useEffect(() => {
     if (!accelerator.onCanopenCommissioning) return
     return accelerator.onCanopenCommissioning(() => {
+      if (!hasOpenProject(store)) return
       openModal('canopen-commissioning', null)
     })
-  }, [accelerator, openModal])
+  }, [accelerator, openModal, store])
 
   useEffect(() => {
     const unsub = accelerator.onImportPlcopen(() => {
@@ -385,6 +387,7 @@ const AcceleratorHandler = () => {
   useEffect(() => {
     const unsub = accelerator.onUndo(() => {
       if (!hasOpenProject(store) || isEditingLocked(store) || !meta?.name) return
+      if (canopenHistoryCommand(store, 'undo')) return
       const current = store.getState().editor
       if (current.type === 'plc-hmi') {
         store.getState().hmiDesignerActions.undo(current.meta.kind, current.meta.name)
@@ -398,6 +401,7 @@ const AcceleratorHandler = () => {
   useEffect(() => {
     const unsub = accelerator.onRedo(() => {
       if (!hasOpenProject(store) || isEditingLocked(store) || !meta?.name) return
+      if (canopenHistoryCommand(store, 'redo')) return
       const current = store.getState().editor
       if (current.type === 'plc-hmi') {
         store.getState().hmiDesignerActions.redo(current.meta.kind, current.meta.name)

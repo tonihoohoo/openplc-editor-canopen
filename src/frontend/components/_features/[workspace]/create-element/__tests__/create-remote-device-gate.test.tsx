@@ -50,7 +50,7 @@ const RUNTIME_V3: BoardInfo = {
   core: '',
   preview: '',
   specs: {},
-  capabilities: { modbusTcpMaster: false, modbusRtuMaster: false, ethercat: false },
+  capabilities: { modbusTcpMaster: false, modbusRtuMaster: false, ethercat: false, canopen: false },
 }
 
 let store: OpenPLCStore
@@ -77,6 +77,11 @@ describe('offering a Remote Device in the create menu (TC19)', () => {
   it.each([
     ['the Uno with the TCP opt-in', 'Arduino Uno', UNO],
     ['the Mega without the TCP opt-in, on its spare UARTs', 'Arduino Mega', MEGA_WITHOUT_TCP],
+    [
+      'a CANopen-only target',
+      'CANopen only',
+      { ...RUNTIME_V3, capabilities: { ...RUNTIME_V3.capabilities, canopen: true } },
+    ],
     ['Runtime v4', 'OpenPLC Runtime v4', RUNTIME_V4],
   ])('offers it on %s', (_target, name, board) => {
     expect(offersRemoteDevice(name, board)).toBe(true)
@@ -163,6 +168,18 @@ describe('the Remote Device card (TC18, TC19)', () => {
     expect(isOptionDisabled(options.get('EtherCAT'))).toBe(true)
   })
 
+  it('offers only CANopen on a CANopen-only target', () => {
+    const options = protocolOptions(
+      openRemoteDeviceCard('CANopen only', {
+        ...RUNTIME_V3,
+        capabilities: { ...RUNTIME_V3.capabilities, canopen: true },
+      }),
+    )
+    expect(isOptionDisabled(options.get('Modbus'))).toBe(true)
+    expect(isOptionDisabled(options.get('EtherCAT'))).toBe(true)
+    expect(isOptionDisabled(options.get('CANopen master'))).toBe(false)
+  })
+
   it.each([
     ['Runtime v4', 'OpenPLC Runtime v4', RUNTIME_V4],
     ['the Simulator', 'OpenPLC Simulator', SIMULATOR],
@@ -176,6 +193,11 @@ describe('the Remote Device card (TC18, TC19)', () => {
   })
 
   it.each([
+    [
+      'a CANopen-only target',
+      'CANopen only',
+      { ...RUNTIME_V3, capabilities: { ...RUNTIME_V3.capabilities, canopen: true } },
+    ],
     ['Runtime v4', 'OpenPLC Runtime v4', RUNTIME_V4],
     ['the Mega', 'Arduino Mega', MEGA_WITH_TCP],
   ])('keeps EtherNet/IP and PROFINET listed and disabled on %s', (_target, name, board) => {

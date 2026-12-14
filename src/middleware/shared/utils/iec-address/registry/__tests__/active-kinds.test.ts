@@ -6,6 +6,7 @@ const NO_PRODUCER = {
   modbusTcpMaster: false,
   modbusRtuMaster: false,
   ethercat: false,
+  canopen: false,
 }
 
 describe('activeKindsFor the Modbus master pair', () => {
@@ -26,4 +27,15 @@ describe('activeKindsFor the Modbus master pair', () => {
   it('leaves the remote-device kind out on a target that runs neither', () => {
     expect(activeKindsFor(NO_PRODUCER)).toEqual(new Set())
   })
+})
+
+it.each([
+  [true, true],
+  [true, false],
+  [false, true],
+  [false, false],
+])('selects CANopen %s and EtherCAT %s independently', (canopen, ethercat) => {
+  const active = activeKindsFor({ ...NO_PRODUCER, canopen, ethercat })
+  expect(active.has('canopen')).toBe(canopen)
+  expect(active.has('ethercat')).toBe(ethercat)
 })

@@ -1,3 +1,4 @@
+import { useCanopenDraft } from '@root/frontend/hooks/use-canopen-draft'
 import { cn } from '@root/frontend/utils/cn'
 import { useEffect, useState } from 'react'
 
@@ -22,7 +23,7 @@ const TextAreaField = ({ label, value, onCommit, hint, placeholder, className, r
     setText(value)
     setError(null)
   }, [value])
-  const commit = () => {
+  const commit = (saving = false) => {
     const next = text.trim()
     if (next === value) {
       setText(value)
@@ -30,8 +31,13 @@ const TextAreaField = ({ label, value, onCommit, hint, placeholder, className, r
     }
     const refusal = onCommit(next)
     setError(refusal)
+    if (refusal && saving) return false
     if (refusal) setText(value)
   }
+  const draftRef = useCanopenDraft<HTMLTextAreaElement>(commit, text.trim() !== value, () => {
+    setText(value)
+    setError(null)
+  })
   return (
     <label className={cn('flex flex-col gap-1', className)}>
       <span className={labelClassName}>{label}</span>
@@ -41,10 +47,11 @@ const TextAreaField = ({ label, value, onCommit, hint, placeholder, className, r
         rows={rows}
         placeholder={placeholder}
         onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
+        ref={draftRef}
+        onBlur={() => commit()}
         className={cn(inputClassName, 'h-auto resize-y py-1.5 leading-snug')}
       />
-      {error ? <span className='text-[10px] text-red-600 dark:text-red-400'>{error}</span> : null}
+      {error ? <span className='text-xs text-red-600 dark:text-red-400'>{error}</span> : null}
       {!error && hint ? <span className={hintClassName}>{hint}</span> : null}
     </label>
   )

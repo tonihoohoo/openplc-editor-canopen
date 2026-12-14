@@ -16,6 +16,7 @@ import type { ProjectPort, WriteProjectFiles } from '../../middleware/shared/por
 import type { OpenPLCStore } from '../store'
 import { flushFlowWriteBacks } from '../store/slices/shared/flow-writeback'
 import { toast } from '../utils/toast'
+import { flushCanopenDraft } from './canopen-draft'
 import { buildAllProjectFileContents, flushGlobalVariableListDrafts } from './save-actions'
 
 export interface SaveProjectAsResult {
@@ -41,6 +42,7 @@ export async function executeSaveProjectAs(
   projectPort: ProjectPort,
   _capabilities: PlatformCapabilities,
 ): Promise<SaveProjectAsResult> {
+  if (!flushCanopenDraft()) return { success: false }
   if (!projectPort.pickPath) {
     toast({
       title: 'Save As is not available here',

@@ -166,9 +166,9 @@ export const FileMenu = () => {
             className={ITEM}
             data-testid='menu-canopen-commissioning'
             disabled={project.meta.path === ''}
-            onClick={() => openModal('canopen-commissioning', null)}
+            onSelect={() => openModal('canopen-commissioning', null)}
           >
-            <span>CANopen device commissioning...</span>
+            <span>{i18n.t('menu:file.submenu.commissionCanopen')}</span>
           </MenuPrimitive.Item>
           <MenuPrimitive.Separator className={SEPARATOR} />
           <MenuPrimitive.Item className={ITEM} onClick={() => openModal('page-setup', null)}>

@@ -139,6 +139,7 @@ const Breadcrumbs = () => {
         <li>
           <BreadcrumbItem Icon={Icon} text={meta.name} isLast />
         </li>
+        {editor.type === 'plc-remote-device' && <li className='min-w-0 max-w-48 pl-1' id='canopen-node-crumb' />}
       </ol>
     )
   }

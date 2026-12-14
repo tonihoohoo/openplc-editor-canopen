@@ -1,3 +1,5 @@
+import { flushCanopenDraft } from '@root/frontend/services/canopen-draft'
+import { discardCanopenChanges } from '@root/frontend/services/canopen-history'
 import {
   HMI_SETTINGS_PATH,
   hmiScreenPath,
@@ -373,6 +375,7 @@ export async function executeSaveProject(
   capabilities: PlatformCapabilities,
   reason: SaveReason = 'user',
 ): Promise<{ success: boolean }> {
+  if (!flushCanopenDraft()) return { success: false }
   // Flush debounced flow write-backs first; a flow that fails validation stays stale and must not count as saved.
   const staleFlows = flushFlowWriteBacks(store.getState)
   // Same for GVLs, which commit on blur only — Ctrl+S with focus still in Monaco never fires one.
@@ -717,6 +720,7 @@ export async function executeSaveFile(
   projectPort: ProjectPort,
   capabilities: PlatformCapabilities,
 ): Promise<{ success: boolean }> {
+  if (!flushCanopenDraft()) return { success: false }
   const staleFlows = flushFlowWriteBacks(store.getState, fileName)
   // A GVL rides inside project.json, which this path rewrites, so its buffer is folded in too.
   flushGlobalVariableListDrafts(store)
@@ -1314,6 +1318,8 @@ export async function reloadFileFromDisk(
     // File entry vanished — nothing to revert; treat as success so the modal still closes the tab.
     return { success: true }
   }
+  const canopen = discardCanopenChanges(store, fileName)
+  if (canopen) return canopen
   if (file.type === 'library-manager') {
     return reloadLibraryManagerFromCleanState(store, fileName)
   }

@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 
-import { PROJECT_NAME } from './ethercat-project'
+import { buildFromMenu, findFile, PROJECT_NAME } from './ethercat-project'
 
 export const EDS = join(
   __dirname,
@@ -78,4 +78,22 @@ export async function setField(page: Page, label: string, value: string): Promis
   const field = page.getByLabel(label, { exact: true })
   await field.fill(value)
   await field.press('Enter')
+}
+
+/** Tests start with isolated empty build directories. Read one complete snapshot. */
+export async function builtCanopen(page: Page, build: string, timeout = 180000): Promise<unknown> {
+  return readCurrentBuild(build, () => buildFromMenu(page, 'Build only'), timeout)
+}
+
+export async function readCurrentBuild(build: string, start: () => Promise<void>, timeout: number): Promise<unknown> {
+  const prior = findFile(build, 'canopen.json')
+  if (prior) throw new Error('Stale CANopen configuration before build: ' + prior)
+  await start()
+  let parsed: unknown
+  await expect(async () => {
+    const path = findFile(build, 'canopen.json')
+    if (!path) throw new Error('No CANopen configuration in ' + build)
+    parsed = JSON.parse(readFileSync(path, 'utf8'))
+  }).toPass({ timeout })
+  return parsed
 }

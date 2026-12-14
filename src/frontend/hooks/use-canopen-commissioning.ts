@@ -11,6 +11,7 @@ import {
 } from '../../middleware/shared/utils/canopen'
 import { useOpenPLCStore } from '../store'
 import type { CanopenOnlineContext } from './use-canopen-online'
+import { useCanopenService } from './use-canopen-service'
 import { useCanopenStatusFeed } from './use-canopen-status'
 
 /** The window's bus: closed, opening, waiting for the take-over answer, or open in service mode. */
@@ -30,6 +31,8 @@ export type CommissionFind =
 export type CommissionBlock = 'not_connected' | 'no_commission' | 'plc_running' | null
 
 export interface CanopenCommissioning {
+  transition: string
+  refreshStatus: () => void
   block: CommissionBlock
   plcRunning: boolean
   bus: CommissionBus
@@ -59,6 +62,11 @@ const noNmt = (): CanopenNmtCommand | undefined => undefined
  */
 export function useCanopenCommissioning(): CanopenCommissioning {
   const runtime = useRuntime()
+  const { service, state: transition, resolve } = useCanopenService()
+  const generation = useRef(0)
+  const session = useOpenPLCStore((s) => s.runtimeConnection.jwtToken)
+  const connection = useOpenPLCStore((s) => s.runtimeConnection.ipAddress)
+  const checking = useRef(false)
   const feed = useCanopenStatusFeed(true)
   const refresh = feed.refresh
   const plcStatus = useOpenPLCStore((s) => s.runtimeConnection.plcStatus)
@@ -86,13 +94,19 @@ export function useCanopenCommissioning(): CanopenCommissioning {
   const open = useCallback(
     (iface: string, bitrate: number, takeOver = false) => {
       if (!client) return
+      const attempt = ++generation.current
       setError(null)
       setFind({ state: 'idle' })
       setBus({ state: 'opening' })
       pending.current = { iface, bitrate }
       void (async () => {
-        if (busRef.current.state === 'open') await client.closeService()
-        const r = await client.openCommission(COMMISSION_SERVICE_NAME, iface, bitrate, takeOver)
+        if (busRef.current.state === 'open') await service.close()
+        if (attempt !== generation.current) return
+        const r = await service.open(
+          () => client.openCommission(COMMISSION_SERVICE_NAME, iface, bitrate, takeOver),
+          () => client.closeService(),
+        )
+        if (attempt !== generation.current) return
         if (r.ok) {
           setBus({ state: 'open', index: r.network ?? 0, iface, bitrate })
           refresh()
@@ -106,7 +120,7 @@ export function useCanopenCommissioning(): CanopenCommissioning {
         setError(r.message)
       })()
     },
-    [client, refresh],
+    [client, refresh, service],
   )
 
   const cancelTakeOver = useCallback(() => {
@@ -116,15 +130,35 @@ export function useCanopenCommissioning(): CanopenCommissioning {
 
   const close = useCallback(() => {
     if (!client) return
-    const was = busRef.current.state
+    generation.current++
+    busRef.current = { state: 'closed' }
     setBus({ state: 'closed' })
     setFind({ state: 'idle' })
-    if (was === 'open') void client.closeService().then(() => refresh())
-  }, [client, refresh])
+    void service.close().then(() => refresh())
+  }, [client, refresh, service])
 
+  useEffect(() => {
+    generation.current++
+    setBus({ state: 'closed' })
+    setFind({ state: 'idle' })
+    setError(null)
+  }, [connection, session, feed.connected])
+  useEffect(() => {
+    if (!checking.current) return
+    if (
+      !feed.stale &&
+      feed.status &&
+      (!feed.status.active || !feed.status.networks.some((n) => n.mode === 'service'))
+    ) {
+      resolve()
+      setError(null)
+    }
+    checking.current = false
+  }, [feed.status, feed.stale, resolve])
   // A PLC start ends service mode on the runtime.
   useEffect(() => {
     if (plcRunning && busRef.current.state !== 'closed') {
+      generation.current++
       setBus({ state: 'closed' })
       setFind({ state: 'idle' })
     }
@@ -140,37 +174,44 @@ export function useCanopenCommissioning(): CanopenCommissioning {
       seen.current = false
       return
     }
+    if (feed.stale || !feed.status) return
     if (listed) seen.current = true
     else if (seen.current) {
+      generation.current++
+      service.forget()
       seen.current = false
       setBus({ state: 'closed' })
       setFind({ state: 'idle' })
       setError(BUS_GONE)
     }
-  }, [bus.state, listed])
+  }, [bus.state, feed.stale, feed.status, listed, service])
 
   useEffect(
     () => () => {
-      if (busRef.current.state === 'open' && client) void client.closeService()
+      generation.current++
+      void service.close()
     },
-    [client],
+    [client, service],
   )
 
   /** Service mode ended on the runtime while the window used it, for example after a link reset. */
   const busGone = useCallback(() => {
+    generation.current++
+    service.forget()
     setBus({ state: 'closed' })
     setFind({ state: 'idle' })
     setError(BUS_GONE)
-  }, [])
+  }, [service])
 
   const runFind = useCallback(async () => {
+    const attempt = generation.current
     const b = busRef.current
     if (!client || b.state !== 'open') return
     setFind({ state: 'running', step: 'scan', scan: [], lss: [] })
     const scan = await client.scan(b.index, (devices) =>
-      setFind((f) => (f.state === 'running' ? { ...f, scan: devices } : f)),
+      setFind((f) => (attempt === generation.current && f.state === 'running' ? { ...f, scan: devices } : f)),
     )
-    if (busRef.current.state !== 'open') return
+    if (attempt !== generation.current || busRef.current.state !== 'open') return
     if (!scan.ok && scan.reason === 'not_running') return busGone()
     if (!scan.ok) {
       setFind({ state: 'done', scan: scan.devices, lss: [], error: scan.message, lssNote: null })
@@ -178,9 +219,9 @@ export function useCanopenCommissioning(): CanopenCommissioning {
     }
     setFind({ state: 'running', step: 'lss', scan: scan.devices, lss: [] })
     const lss = await client.lssFind(b.index, (devices) =>
-      setFind((f) => (f.state === 'running' ? { ...f, lss: devices } : f)),
+      setFind((f) => (attempt === generation.current && f.state === 'running' ? { ...f, lss: devices } : f)),
     )
-    if (busRef.current.state !== 'open') return
+    if (attempt !== generation.current || busRef.current.state !== 'open') return
     if (!lss.ok && lss.reason === 'not_running') return busGone()
     const incomplete = !lss.ok && (lss.reason === 'incomplete' || lss.reason === 'too_many')
     setFind({
@@ -206,5 +247,23 @@ export function useCanopenCommissioning(): CanopenCommissioning {
   }, [client, bus, feed.features])
 
   const listsInterfaces = feed.features.includes('interfaces')
-  return { block, plcRunning, bus, error, open, cancelTakeOver, close, find, runFind, online, client, listsInterfaces }
+  return {
+    transition,
+    refreshStatus: () => {
+      checking.current = true
+      refresh()
+    },
+    block,
+    plcRunning,
+    bus,
+    error,
+    open,
+    cancelTakeOver,
+    close,
+    find,
+    runFind,
+    online,
+    client,
+    listsInterfaces,
+  }
 }

@@ -369,7 +369,7 @@ const GeneralTab = ({ name, config, problems, slaveNumber, libraryOn, expert, on
               }}
             />
             {interfaceProblem ? (
-              <span role='alert' className='text-[10px] text-red-600 dark:text-red-400'>
+              <span role='alert' className='text-xs text-red-600 dark:text-red-400'>
                 {interfaceProblem}
               </span>
             ) : null}

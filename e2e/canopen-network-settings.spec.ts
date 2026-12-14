@@ -7,7 +7,7 @@
  *
  * Needs a production build plus the preload copy; see "Electron e2e" in CLAUDE.md.
  */
-import { readFileSync } from 'node:fs'
+import { builtCanopen } from './helpers/canopen-project'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -23,7 +23,7 @@ import {
   writeEds,
 } from './helpers/canopen-project'
 import { keyView, shot } from './helpers/canopen-shots'
-import { buildFromMenu, findFile, launch, quitApp, writeEthercatProject } from './helpers/ethercat-project'
+import { launch, quitApp, writeEthercatProject } from './helpers/ethercat-project'
 
 test('network settings, bit rates and defaults for new nodes reach conf/canopen.json', async () => {
   test.setTimeout(300000)
@@ -68,10 +68,8 @@ test('network settings, bit rates and defaults for new nodes reach conf/canopen.
     await bitrate.selectOption('500000')
     await expect(page.getByText(/^This bit rate is/)).toHaveCount(0)
 
-    await buildFromMenu(page, 'Build only')
     const build = join(project, 'build')
-    await expect.poll(() => findFile(build, 'canopen.json') !== undefined, { timeout: 180000 }).toBe(true)
-    const conf: unknown = JSON.parse(readFileSync(findFile(build, 'canopen.json') ?? '', 'utf-8'))
+    const conf: unknown = await builtCanopen(page, build)
     expect(conf).toMatchObject({
       networks: [
         {

@@ -58,7 +58,10 @@ const CreatePLCElement = () => {
       case 'server':
         return projectCaps.hasServers
       case 'remote-device':
-        return projectCaps.hasRemoteDevices && (canHostModbusMaster(masterProfile) || targetCaps.ethercat)
+        return (
+          projectCaps.hasRemoteDevices &&
+          (canHostModbusMaster(masterProfile) || targetCaps.ethercat || targetCaps.canopen)
+        )
       case 'hmi-screen':
         return projectCaps.hasHmi
       case 'hmi-widget':
