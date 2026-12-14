@@ -118,7 +118,8 @@ jobs:
             runner: windows-2022
             cache: Windows-arm64
           - name: linux-x64
-            runner: ubuntu-22.04
+            # Electron 45 headers need a newer GCC than 22.04's to rebuild native modules (cpu-features).
+            runner: ubuntu-24.04
             cache: Linux-x64
           - name: linux-arm64
             runner: ubuntu-24.04-arm
