@@ -107,3 +107,14 @@ describe('the in-app File menu during a debug session (TC19)', () => {
     expect(confirmationIsOpen()).toBe(true)
   })
 })
+
+it.each(['', '/local/test'])('renders commissioning for project %s', async (path) => {
+  store = createTestStore()
+  store.getState().projectActions.updateMetaPath(path)
+  await openMenu()
+  const item = screen.getByTestId('menu-canopen-commissioning')
+  expect(item.textContent).toContain('CANopen device commissioning...')
+  expect(item.hasAttribute('data-disabled')).toBe(!path)
+  fireEvent.click(item)
+  expect(!!store.getState().modals['canopen-commissioning']?.open).toBe(!!path)
+})

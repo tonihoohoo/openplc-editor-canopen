@@ -253,10 +253,10 @@ const AcceleratorHandler = () => {
   useEffect(() => {
     if (!accelerator.onCanopenCommissioning) return
     return accelerator.onCanopenCommissioning(() => {
-      if (!flushCanopenDraft()) return
+      if (!hasOpenProject(store) || !flushCanopenDraft()) return
       openModal('canopen-commissioning', null)
     })
-  }, [accelerator, openModal])
+  }, [accelerator, openModal, store])
 
   useEffect(() => {
     const unsub = accelerator.onImportPlcopen(() => {
