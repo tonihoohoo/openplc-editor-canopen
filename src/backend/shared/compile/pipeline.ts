@@ -19,6 +19,7 @@
  * platform port calls (subprocess spawns / HTTP requests) and the
  * `emit` callback (progress events).  No disk I/O, no globals.
  */
+
 import { generateModbusMasterHeader } from '../../../frontend/utils/modbus-master/generate-modbus-master-header'
 import { buildOpcUaRuntimeConfig, generateOpcUaHeaderContent } from '../../../frontend/utils/opcua'
 import type { S7CommSlaveConfigLike } from '../../../frontend/utils/s7comm'
@@ -39,7 +40,6 @@ import {
   describeCanopenRuntimeMismatch,
   plcCycleUs,
 } from '../../../middleware/shared/utils/canopen'
-import { slavesOn } from '../../../middleware/shared/utils/canopen/slave'
 import { composeRuntimeV4Bundle } from '../../../middleware/shared/utils/library/compose-runtime-v4-bundle'
 import {
   checkModbusMaster,
@@ -785,7 +785,7 @@ async function runCompilePipelineInner(
     !compileOnly &&
     deviceContext &&
     (remoteDevices.some((d) => d.protocol === 'canopen' && d.canopenConfig?.network.enabled) ||
-      slavesOn(processedData.servers as never).length > 0)
+      (processedData.servers ?? []).some((s) => s.protocol === 'canopen-slave' && s.canopenSlaveConfig?.enabled))
   ) {
     preflight = await probe(deviceContext)
     const reason = canopenRefusal(preflight)

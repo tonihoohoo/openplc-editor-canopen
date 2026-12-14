@@ -1,5 +1,3 @@
-import { flushCanopenDraft } from '@root/frontend/services/canopen-draft'
-
 /**
  * Give a project a home.
  *
@@ -12,11 +10,13 @@ import { flushCanopenDraft } from '@root/frontend/services/canopen-draft'
  * It is not retrieval-specific. Any project can be written somewhere else, and
  * the retrieved case is simply the one where it is not optional.
  */
+
 import type { PlatformCapabilities } from '../../middleware/shared/ports/platform-capabilities'
 import type { ProjectPort, WriteProjectFiles } from '../../middleware/shared/ports/project-port'
 import type { OpenPLCStore } from '../store'
 import { flushFlowWriteBacks } from '../store/slices/shared/flow-writeback'
 import { toast } from '../utils/toast'
+import { flushCanopenDraft } from './canopen-draft'
 import { buildAllProjectFileContents, flushGlobalVariableListDrafts } from './save-actions'
 
 export interface SaveProjectAsResult {

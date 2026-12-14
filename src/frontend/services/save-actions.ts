@@ -1307,6 +1307,13 @@ function reloadLibraryManagerFromCleanState(store: OpenPLCStore, fileName: strin
   }
 }
 
+type CanopenCleanState = { canopenConfig?: CanopenConfig; canopenSlaveConfig?: CanopenSlaveConfig }
+
+/** The clean state the CANopen editors record (`{ canopenConfig }` or `{ canopenSlaveConfig }`). */
+function isCanopenCleanState(value: unknown): value is CanopenCleanState {
+  return typeof value === 'object' && value !== null && ('canopenConfig' in value || 'canopenSlaveConfig' in value)
+}
+
 function clearDiscardedHistory(store: OpenPLCStore, name: string) {
   const undoRedo = { ...store.getState().undoRedo }
   delete undoRedo[name]
@@ -1325,9 +1332,7 @@ export async function reloadFileFromDisk(
     return { success: true }
   }
   // Device editors keep an immutable snapshot before their first unsaved change.
-  const snapshot = file.cleanState as
-    | { canopenConfig?: CanopenConfig; canopenSlaveConfig?: CanopenSlaveConfig }
-    | undefined
+  const snapshot = isCanopenCleanState(file.cleanState) ? file.cleanState : undefined
   if (file.type === 'remote-device' && snapshot?.canopenConfig) {
     const result = state.projectActions.updateCanopenConfig(fileName, snapshot.canopenConfig)
     if (result.ok) clearDiscardedHistory(store, fileName)

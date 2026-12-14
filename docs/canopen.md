@@ -150,6 +150,17 @@ session closes. What changes nothing in the project stays usable: the tabs, **Ex
 of [device commissioning](#device-commissioning). Its **Add to project...** and the export options
 the project remembers are locked too.
 
+### Editing and saving
+
+A field commits its value when it loses focus or on Enter. **Save File**, **Save Project**, **Save
+As** and the commands that close, open or quit also commit the field that has focus; a
+value the field refuses keeps the field open with the reason, and the command waits until it is
+corrected. Decimal fields read decimal only, so node ID `010` is 10; hexadecimal fields (object
+numbers, COB-IDs) still take the device-file syntax. Changes on the network, node and slave pages are
+in the undo history, and **Don't Save** on closing the tab restores the last saved settings. Saving
+the project never writes anything to a device. On the Nodes tab, the breadcrumb shows the selected
+node's ID and name, and the network and slave switches say **On** or **Off** next to their label.
+
 ### Bits of a PDO entry
 
 An UNSIGNED8, UNSIGNED16 or UNSIGNED32 entry of an exchanged PDO has a **Bits** button on the Inputs
@@ -400,7 +411,8 @@ commissioning, with Store. `canopen.json` (format version 15) has no `lss` objec
 **File > CANopen device commissioning...** (with a project open) opens a window for one device at a
 time on the CAN bus of the runtime the editor is connected to, apart from the project's networks. It
 needs a runtime that lists `"commission"` in `canopen.features` and a stopped PLC; otherwise it says
-why it offers nothing. While a network is in a debug session, everything but **Add to project...**
+why it offers nothing. Without a connection it offers **Open Device → Configuration**, where you
+connect before opening it again. While a network is in a debug session, everything but **Add to project...**
 works.
 
 - **The bus.** Pick the **CAN interface** and the **Bit rate** (the rate of the project's network on
@@ -415,7 +427,9 @@ works.
   again. The bus closes when the window closes, when the PLC starts, and after 5 minutes without a
   request. When the runtime closes it by itself, for example after a link reset or bus-off, the window
   says so and offers **Open the bus** again. A click outside the window does not close it; its close
-  button and Escape close it at once while the bus is closed, and ask first while it is open.
+  button and Escape close it at once while the bus is closed, and ask first while it is open (Escape
+  then keeps it open). A request to open or close the bus is finished before the next one starts; when
+  its outcome is not known, the window says so and offers **Refresh status**.
 - **Find devices** reads 0x1000 and 0x1018 of node IDs 1 to 127 (a few seconds), listening for
   heartbeats, boot-ups and emergencies meanwhile, and then searches for devices without a node ID by
   LSS fastscan (about 7 s per device). The list shows the devices with a node ID in order, then the
@@ -873,7 +887,11 @@ runtime's **Change version** dialog lists the runtime fork's releases. How relea
 Before uploading a project with a CANopen device, the editor reads `canopen.configVersions` from the
 runtime's `/api/capabilities`. A runtime without the CANopen plugin, or one that does not read the
 project's `canopen.json` version, is refused with a message naming both versions, because it would
-accept the upload and ignore the CANopen configuration. Projects without a CANopen device are not checked.
+accept the upload and ignore the CANopen configuration. The check runs before the program is generated,
+and again just before the upload; a runtime that changed in between is refused, and the build is run
+again. Projects without an enabled CANopen network or slave are not checked, and builds without an
+upload never are. A target offers CANopen when its capabilities say `canopen` (the simulator and
+Runtime v4 do), independently of EtherCAT.
 
 ## Addresses
 
@@ -1001,20 +1019,3 @@ the node's `tpdos` and `rpdos`. Objects the EDS marks read-only are not written.
   `src/backend/shared/canopen/__tests__/build-library.test.ts` (it also fails while the committed
   archive is stale), the shipped libraries in the library manager's tests and the auto-enable in
   `src/frontend/store/__tests__/shared-slice.test.ts`.
-
-## Editing and saving
-
-Type decimal values in decimal fields. For example, node ID `010` means 10.
-Hexadecimal object numbers and the syntax inside device files are unchanged.
-Save File and Save Project include the focused CANopen project field. Correct a refused
-value before continuing. Saving a project never saves parameters to a physical device.
-
-The node trail shows the selected ID and name. The network and slave switches also
-show their state in words. A target declares CANopen support separately from EtherCAT.
-An upload with active CANopen settings needs a runtime accepting configuration version 15.
-Offline builds remain available.
-
-Without a connection, File → CANopen device commissioning... offers a shortcut to
-Device → Configuration. Connect there and reopen commissioning. Escape cancels a
-pending close decision. Wait for any outstanding service request to finish before
-opening again. If the outcome is unknown, refresh status and verify the service has ended.
