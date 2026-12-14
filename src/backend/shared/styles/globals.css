@@ -863,7 +863,15 @@
 }
 
 .nineties .canopen-page button[aria-current='true'],
-.nineties .canopen-page button[aria-current='true'] * {
+.nineties .canopen-page button[aria-current='true'] *:not([data-dot]) {
   background-color: #000080 !important;
   color: #ffffff !important;
+}
+
+.nineties .canopen-page [data-dot] {
+  outline: 1px solid #0a0a0a;
+}
+
+.nineties .canopen-page [data-dot='grey'] {
+  background-color: #808080;
 }

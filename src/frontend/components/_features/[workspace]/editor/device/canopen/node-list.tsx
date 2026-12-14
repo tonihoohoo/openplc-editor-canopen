@@ -61,6 +61,7 @@ const NodeList = ({ nodes, selectedId, live, onSelect, onImport, onImportError, 
               <button
                 type='button'
                 onClick={() => onSelect(node.id)}
+                aria-current={node.id === selectedId ? 'true' : undefined}
                 className={cn(
                   'flex w-full flex-col rounded-md border px-3 py-2 text-left',
                   node.id === selectedId
