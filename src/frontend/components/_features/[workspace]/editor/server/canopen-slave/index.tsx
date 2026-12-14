@@ -332,7 +332,7 @@ const CanopenSlaveEditor = () => {
   return (
     <div
       aria-label='CANopen slave editor container'
-      className='flex h-full w-full flex-col overflow-auto p-4 [scrollbar-gutter:stable]'
+      className='canopen-page flex h-full w-full flex-col overflow-auto p-4 [scrollbar-gutter:stable]'
     >
       <div className='mb-4 flex shrink-0 items-start justify-between gap-6'>
         <div className='min-w-0'>

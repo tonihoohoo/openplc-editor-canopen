@@ -127,7 +127,10 @@ export const CanopenCommissioningWindow = () => {
           e.preventDefault()
           requestClose()
         }}
-        className={cn('flex max-h-[88vh] max-w-[96vw] flex-col gap-3 p-5', !c.block && 'h-[88vh] w-[1180px]')}
+        className={cn(
+          'canopen-page flex max-h-[88vh] max-w-[96vw] flex-col gap-3 p-5',
+          !c.block && 'h-[88vh] w-[1180px]',
+        )}
         data-testid='canopen-commissioning'
       >
         <div className='relative flex items-start justify-between gap-3'>
@@ -439,6 +442,7 @@ const CommissioningBody = ({ c }: { c: CanopenCommissioning }) => {
                     setHighlight(null)
                     setSelected(d.key)
                   }}
+                  aria-current={d.key === selected ? 'true' : undefined}
                   data-testid={`canopen-com-device-${d.key}`}
                   className={cn(
                     'flex w-full flex-col rounded-md border px-3 py-2 text-left',

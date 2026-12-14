@@ -840,5 +840,30 @@
 }
 
 .nineties .canopen-hint {
-  color: #202020;
+  color: #404040;
+}
+
+/* Classic skin on CANopen pages: black text, dark grey secondary text, navy headings and selection. */
+.nineties .canopen-page .text-neutral-850,
+.nineties .canopen-page .text-neutral-900,
+.nineties .canopen-page .text-neutral-950,
+.nineties .canopen-page .text-neutral-1000 {
+  color: #000000;
+}
+
+.nineties .canopen-page .text-neutral-500,
+.nineties .canopen-page .text-neutral-600,
+.nineties .canopen-page .text-neutral-700,
+.nineties .canopen-page .text-neutral-800 {
+  color: #404040;
+}
+
+.nineties .canopen-page .canopen-heading {
+  color: #000080;
+}
+
+.nineties .canopen-page button[aria-current='true'],
+.nineties .canopen-page button[aria-current='true'] * {
+  background-color: #000080 !important;
+  color: #ffffff !important;
 }
