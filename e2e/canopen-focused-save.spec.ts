@@ -126,7 +126,15 @@ test('native saves include the focused master and slave fields', async () => {
     await expect(networkTab.getByText('* canopen_1', { exact: true })).toBeVisible()
     await command('Close Tab')
     await expect(networkTab).toHaveCount(0)
-    await page.getByText('canopen_1', { exact: true }).first().click()
+    // The explorer marks the unsaved device too: `* canopen_1`.
+    const reopen = () =>
+      page
+        .getByText(/^(\* )?canopen_1$/)
+        .filter({ visible: true })
+        .first()
+        .click()
+    await reopen()
+    await expect(networkTab).toHaveCount(1)
     await expect(nodeName).toHaveValue('io2_edited')
     const closeFromTab = async (answer: string) => {
       await networkTab.hover()
@@ -136,7 +144,7 @@ test('native saves include the focused master and slave fields', async () => {
     await closeFromTab('Cancel')
     await expect(nodeName).toHaveValue('io2_edited')
     await closeFromTab("Don't Save")
-    await page.getByText('canopen_1', { exact: true }).first().click()
+    await reopen()
     await expect(nodeName).toHaveValue('io2')
     await review('network')
     await page.getByLabel('Create PLC element trigger component').click()
@@ -160,7 +168,7 @@ test('native saves include the focused master and slave fields', async () => {
     await shot(page, 'slave-focused-save')
     await review('slave')
     // Close Project with text still in a field asks through the project prompt and saves it.
-    await page.getByText('canopen_1', { exact: true }).first().click()
+    await reopen()
     await id.fill('13')
     await command('Close Project')
     await page.getByRole('button', { name: 'Save and close', exact: true }).click()
