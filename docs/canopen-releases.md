@@ -21,14 +21,16 @@ release is `v4.3.4-canopen.1`.
   above the list of changes; leave the version empty to get the next N. **Dry run** builds the
   installers without creating a tag or a release.
 - **By tag**: `git tag v4.3.3-canopen.2 origin/canopen && git push origin v4.3.3-canopen.2`.
-- A pull request that changes the workflow, `.github/scripts/canopen_release.py` or
-  `.github/scripts/check_dmg.py` runs it as a dry run.
+- A pull request that changes the workflow or one of its scripts in `.github/scripts/`
+  (`canopen_release.py`, `check_dmg.py`, `canopen_electron_builder.sh`, `canopen_create_dmg.sh`) runs
+  it as a dry run.
 
 The workflow refuses a commit that is not on `canopen` (which only takes pull requests whose required
 checks passed), a tag that does not match `package.json` or already exists, and notes that fail the
 banned-word check. It then builds six installers in parallel: macOS Intel and Apple silicon, Windows
-x64 and arm64, Linux x64 and arm64 AppImages. They keep upstream's file names, so the update notice
-picks them. Each macOS job keeps only the disk image of its own architecture, checks it with
+x64 and arm64, Linux x64 and arm64 AppImages, named `OpenPLC_Editor_CANopen_<version>` with
+upstream's platform endings (`-ARM.dmg`, `.dmg`, `-ARM64.exe`, `.exe`, `-ARM64.AppImage`,
+`.AppImage`), so the update notice picks them. Each macOS job keeps only the disk image of its own architecture, checks it with
 `hdiutil verify` and `.github/scripts/check_dmg.py` (trailer, data checksum, every compressed chunk)
 and rebuilds it up to three times when damaged; the publish job checks the images again before it
 releases them. After all six are built it creates the tag (when started by hand) and the GitHub
@@ -37,8 +39,39 @@ source at the tag.
 
 The installers are unsigned. The macOS app is signed ad hoc and not notarized: users allow it once in
 System Settings, Privacy and Security (**Open Anyway**). Windows shows SmartScreen (**More info**,
-**Run anyway**). Installing replaces an installed OpenPLC Editor, which has the same app id. No
-`latest*.yml` is ever published: editors 4.1.0 to 4.3.2 would install it without asking.
+**Run anyway**). No `latest*.yml` is ever published: editors 4.1.0 to 4.3.2 would install it without
+asking.
+
+## Installing beside the upstream editor
+
+The installers build the editor as **OpenPLC Editor (CANopen)**, so it installs and runs beside an
+installed upstream OpenPLC Editor. `.github/scripts/canopen_electron_builder.sh` gives electron-builder
+the fork's identity on the command line, and `.github/scripts/canopen_create_dmg.sh` (a copy of
+`create_dmg.sh`) makes the disk images; `electron-builder.json`, `assets/installer.nsh` and
+`create_dmg.sh` stay upstream's. The `OPENPLC_APP_NAME` variable of the workflow also names the app in
+the About dialog and the macOS app menu.
+
+| | Fork editor | Upstream editor |
+|---|---|---|
+| App id (macOS bundle id, Windows uninstall entry) | `io.github.tonihoohoo.openplceditor.canopen` | `com.autonomylogic.openplceditor` |
+| App | `OpenPLC Editor (CANopen)` | `OpenPLC Editor` |
+| Windows install folder | `%LOCALAPPDATA%\Programs\openplc-editor-canopen` | `%LOCALAPPDATA%\Programs\OpenPLC Editor` |
+| Settings folder | `openplc-editor-canopen` | `open-plc-editor` |
+
+The settings folder holds the recent projects, installed packages and libraries, Arduino cores and
+logs. It is in `%APPDATA%` on Windows, `~/Library/Application Support` on macOS and `~/.config` on
+Linux. Both editors can be open at once, and the fork's Windows installer waits only for a running
+fork editor.
+
+Releases up to v4.4.1-canopen.1 were built as `OpenPLC Editor`, with upstream's app id and settings
+folder. Such an install stays after the new one is installed: uninstall it, or install the upstream
+editor over it. To keep its settings, copy them once, with no editor open:
+
+- Windows: `xcopy /E /I "%APPDATA%\open-plc-editor" "%APPDATA%\openplc-editor-canopen"`
+- macOS: `cp -R ~/Library/Application\ Support/open-plc-editor ~/Library/Application\ Support/openplc-editor-canopen`
+- Linux: `cp -R ~/.config/open-plc-editor ~/.config/openplc-editor-canopen`
+
+Local builds (`npm run dev`, `npm run package`) keep upstream's name and settings folder.
 
 ## Updates
 

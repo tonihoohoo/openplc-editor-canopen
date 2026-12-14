@@ -10,7 +10,7 @@
 > and the editor refuses to upload a CANopen project to a runtime without CANopen support. The fork
 > also adds a few editor improvements; every difference from upstream is listed below.
 >
-> Installing it replaces an installed OpenPLC Editor, and it offers updates from this fork's
+> It installs as OpenPLC Editor (CANopen), beside an installed upstream OpenPLC Editor, and it offers updates from this fork's
 > [releases](https://github.com/tonihoohoo/openplc-editor-canopen/releases) only. More:
 > [docs/canopen.md](docs/canopen.md).
 
@@ -60,6 +60,7 @@ Linux I/O:
 Releases:
 
 - Releases, the update notice and the runtime's Change version dialog use this fork's releases: [docs/canopen-releases.md](docs/canopen-releases.md)
+- The released editor is named OpenPLC Editor (CANopen), with its own app id and settings folder, so it installs and runs beside the upstream editor: [docs/canopen-releases.md](docs/canopen-releases.md#installing-beside-the-upstream-editor)
 
 ## Running a preview version
 

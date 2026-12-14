@@ -880,8 +880,9 @@ field or object.
 
 ## Installing a release and the runtime check
 
-This fork's releases are on its GitHub Releases page (`v<upstream version>-canopen.<N>`); installing one
-replaces an installed OpenPLC Editor, and the update notice then offers newer releases of the fork. The
+This fork's releases are on its GitHub Releases page (`v<upstream version>-canopen.<N>`); it installs as
+OpenPLC Editor (CANopen), beside an installed upstream OpenPLC Editor and with its own settings
+([canopen-releases.md](canopen-releases.md#installing-beside-the-upstream-editor)), and the update notice then offers newer releases of the fork. The
 runtime's **Change version** dialog lists the runtime fork's releases. How releases are made is in
 [canopen-releases.md](canopen-releases.md).
 
