@@ -196,7 +196,7 @@ const DeviceDetails = ({ eds }: { eds: CanopenEdsInfo }) => {
       <dl className='grid grid-cols-[120px_1fr] gap-x-3 gap-y-0.5 text-xs'>
         {rows.map(([k, v]) => (
           <Fragment key={k}>
-            <dt className='text-neutral-800 dark:text-neutral-400'>{k}</dt>
+            <dt className='text-neutral-500'>{k}</dt>
             <dd className='text-neutral-800 [overflow-wrap:anywhere] dark:text-neutral-200'>{v}</dd>
           </Fragment>
         ))}
@@ -321,7 +321,7 @@ export const DeviceFileDialog = ({
         }}
       >
         <ModalTitle className='text-base font-semibold'>{title}</ModalTitle>
-        <p className='text-xs text-neutral-800 dark:text-neutral-400'>
+        <p className='text-xs text-neutral-600 dark:text-neutral-400'>
           {request.kind === 'replace'
             ? `${prepared.fileName} takes the place of ${request.node.eds.fileName}. The node keeps its ID, name, settings and startup SDOs wherever the new file allows them.`
             : asksChoice

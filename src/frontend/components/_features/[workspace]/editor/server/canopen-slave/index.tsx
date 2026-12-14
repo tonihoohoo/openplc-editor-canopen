@@ -94,7 +94,7 @@ const SlaveBusLine = ({ live }: { live: CanopenSlaveLiveStatus | null }) => {
       data-testid='canopen-slave-bus-status'
       className={cn(
         'text-xs',
-        busStateBad(bus.state) ? 'text-red-600 dark:text-red-400' : 'text-neutral-800 dark:text-neutral-400',
+        busStateBad(bus.state) ? 'text-red-600 dark:text-red-400' : 'text-neutral-600 dark:text-neutral-400',
         live.stale && 'opacity-50',
       )}
     >
@@ -338,7 +338,7 @@ const CanopenSlaveEditor = () => {
         <div className='min-w-0'>
           <h2 className='text-lg font-semibold text-neutral-1000 dark:text-neutral-100'>CANopen slave: {name}</h2>
           <p
-            className={cn('text-sm text-neutral-800 dark:text-neutral-400', !on && 'opacity-50')}
+            className={cn('text-sm text-neutral-600 dark:text-neutral-400', !on && 'opacity-50')}
             data-testid='canopen-slave-summary'
           >
             {config.interface}
@@ -347,7 +347,7 @@ const CanopenSlaveEditor = () => {
           <SlaveBusLine live={live} />
         </div>
         <div className='flex shrink-0 items-center gap-4'>
-          <label className='flex items-center gap-1.5 text-xs text-neutral-850 dark:text-neutral-300'>
+          <label className='flex items-center gap-1.5 text-xs text-neutral-700 dark:text-neutral-300'>
             <input
               type='checkbox'
               role='switch'

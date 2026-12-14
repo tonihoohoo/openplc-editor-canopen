@@ -83,13 +83,13 @@ export const ObjectDetails = ({
       <dl className='grid grid-cols-[110px_1fr] gap-x-3 gap-y-0.5'>
         {rows.map(([k, v]) => (
           <Fragment key={k}>
-            <dt className='text-neutral-800 dark:text-neutral-400'>{k}</dt>
+            <dt className='text-neutral-500'>{k}</dt>
             <dd className='text-neutral-800 [overflow-wrap:anywhere] dark:text-neutral-200'>{v}</dd>
           </Fragment>
         ))}
         {info?.values && info.values.length > 0 ? (
           <>
-            <dt className='text-neutral-800 dark:text-neutral-400'>Values</dt>
+            <dt className='text-neutral-500'>Values</dt>
             <dd>
               <ul className='grid grid-cols-[auto_1fr] gap-x-2'>
                 {info.values.map((v) => (
@@ -104,7 +104,7 @@ export const ObjectDetails = ({
         ) : null}
         {bits.length > 0 ? (
           <>
-            <dt className='text-neutral-800 dark:text-neutral-400'>Bits</dt>
+            <dt className='text-neutral-500'>Bits</dt>
             <dd>
               <ul className='grid grid-cols-[auto_1fr] gap-x-2'>
                 {bits.map((b) => (

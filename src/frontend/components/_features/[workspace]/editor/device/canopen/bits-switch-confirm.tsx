@@ -27,7 +27,7 @@ export const BitsSwitchConfirm = ({ name, on, variables, onCancel, onConfirm }: 
           <p className='text-m w-full text-balance text-center font-bold text-gray-600 dark:text-neutral-100'>
             {on ? `Split ${name} into bits?` : `Use ${name} as one value?`}
           </p>
-          <p className='w-full text-balance text-center text-xs text-neutral-800 dark:text-neutral-400'>
+          <p className='w-full text-balance text-center text-xs text-neutral-500 dark:text-neutral-400'>
             {on ? 'Its alias is removed' : 'The aliases of its bits are removed'}, so {variables.join(', ')}{' '}
             {variables.length === 1 ? 'points' : 'point'} to an alias that no longer exists.
           </p>

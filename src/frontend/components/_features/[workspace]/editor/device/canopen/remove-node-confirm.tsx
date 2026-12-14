@@ -26,7 +26,7 @@ export const RemoveNodeConfirm = ({ node, lost, onCancel, onRemove }: RemoveNode
             Are you sure you want to remove node {node.nodeId}: {node.name}?
           </p>
           {lost ? (
-            <p className='w-full text-balance text-center text-xs text-neutral-800 dark:text-neutral-400'>{lost}</p>
+            <p className='w-full text-balance text-center text-xs text-neutral-500 dark:text-neutral-400'>{lost}</p>
           ) : null}
         </div>
         <div className='flex w-[200px] flex-col gap-1 space-y-2 text-sm'>

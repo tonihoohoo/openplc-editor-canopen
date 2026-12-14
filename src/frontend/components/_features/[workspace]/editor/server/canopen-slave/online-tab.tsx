@@ -70,9 +70,9 @@ const mark = (change: SlaveChange | undefined): string =>
 
 const Fact = ({ label, value, children }: { label: string; value: ReactNode; children?: ReactNode }) => (
   <div className='min-w-0'>
-    <p className='text-[11px] text-neutral-800 dark:text-neutral-400'>{label}</p>
+    <p className='text-[11px] text-neutral-500 dark:text-neutral-400'>{label}</p>
     <div className='mt-0.5 text-sm font-semibold text-neutral-1000 dark:text-neutral-100'>{value}</div>
-    <div className='mt-0.5 text-[11px] leading-4 text-neutral-800 dark:text-neutral-400'>{children}</div>
+    <div className='mt-0.5 text-[11px] leading-4 text-neutral-500 dark:text-neutral-400'>{children}</div>
   </div>
 )
 
@@ -548,10 +548,7 @@ const Events = ({ slave, config }: { slave: CanopenSlaveStatus; config: CanopenS
         <ul className='flex flex-col gap-1 text-xs'>
           {events.map((e, i) => (
             <li key={`${e.time}-${i}`} className='flex gap-3'>
-              <span
-                className='w-[80px] shrink-0 font-mono text-neutral-800 dark:text-neutral-400'
-                data-testid='canopen-slave-online-time'
-              >
+              <span className='w-[80px] shrink-0 font-mono text-neutral-500' data-testid='canopen-slave-online-time'>
                 {localTime(e.time)}
               </span>
               <span className={EVENT_CLASSES[slaveEventTone(e)]}>{slaveEventText(e, slave, config)}</span>

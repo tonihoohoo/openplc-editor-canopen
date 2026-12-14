@@ -92,7 +92,7 @@ export const SlaveImportDialog = ({ name, prepared, config, onCancel, onImport }
         <ModalTitle className='text-base font-semibold'>
           {eds ? `Import ${prepared.fileName} into ${name}` : `Cannot import ${prepared.fileName}`}
         </ModalTitle>
-        <p className='text-xs text-neutral-800 dark:text-neutral-400'>
+        <p className='text-xs text-neutral-600 dark:text-neutral-400'>
           The slave is made from the file; the file itself is not changed or kept. Export... writes a new one.
         </p>
         {eds ? (

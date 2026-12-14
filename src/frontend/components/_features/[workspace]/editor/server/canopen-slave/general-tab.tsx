@@ -221,7 +221,7 @@ const DeviceDetailsPanel = ({ config, tagged, onChange }: DeviceDetailsPanelProp
     <div className={cardClassName} data-testid='canopen-slave-device-details' data-slave-where='details'>
       <h3 className={headingClassName}>
         Device file details
-        <span className='ml-2 font-normal normal-case text-neutral-800 dark:text-neutral-400'>
+        <span className='ml-2 font-normal normal-case text-neutral-500 dark:text-neutral-400'>
           only in the XDD; the EDS keeps the order number and hardware version
         </span>
         {tagged ? <ExpertTag /> : null}
@@ -592,9 +592,9 @@ const GeneralTab = ({ name, config, problems, slaveNumber, libraryOn, expert, on
               <code className='font-mono'>{name}</code> (or {slaveNumber}).
             </>
           )}{' '}
-          <span className='text-neutral-800 dark:text-neutral-400'>{SLAVE_BLOCKS}</span>
+          <span className='text-neutral-500 dark:text-neutral-400'>{SLAVE_BLOCKS}</span>
         </p>
-        <p className='mt-1 text-[10px] text-neutral-800 dark:text-neutral-400'>
+        <p className='mt-1 text-[11px] text-neutral-500 dark:text-neutral-400'>
           {libraryOn
             ? 'Emergencies from the program: up to 31 at a time. Program NMT changes and emergencies show on the Status tab.'
             : 'Turn on the CANopen library in the Library Manager to use them.'}
