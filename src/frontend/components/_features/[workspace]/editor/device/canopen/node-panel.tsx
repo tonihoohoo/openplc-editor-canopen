@@ -286,7 +286,7 @@ const NodePanel = ({
         <div className='min-w-0 flex-1 basis-44'>
           <h3
             title={`Node ${node.nodeId}: ${node.name}`}
-            className='break-all text-sm font-semibold text-neutral-1000 dark:text-neutral-100'
+            className='truncate text-sm font-semibold text-neutral-1000 dark:text-neutral-100'
           >
             Node {node.nodeId}: {node.name}
           </h3>
@@ -400,7 +400,7 @@ const NodePanel = ({
                   />
                 </div>
                 {nodes.some((n) => n.id !== node.id && n.nodeId === node.nodeId) || node.nodeId === masterNodeId ? (
-                  <p className='mt-2 text-[10px] text-red-600 dark:text-red-400'>
+                  <p className='mt-2 text-xs text-red-600 dark:text-red-400'>
                     This node ID is already used on the network.
                   </p>
                 ) : null}
@@ -604,7 +604,7 @@ const NodePanel = ({
                     </div>
                   ) : null}
                   {watchProblem ? (
-                    <p className='text-[10px] text-red-600 dark:text-red-400'>
+                    <p className='text-xs text-red-600 dark:text-red-400'>
                       {watchProblem.charAt(0).toUpperCase() + watchProblem.slice(1)}.
                     </p>
                   ) : null}

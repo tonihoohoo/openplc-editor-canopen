@@ -547,11 +547,12 @@ const DeviceRow = ({
       </>
     )
   const { serialNumber, revision, vendorId } = device.scan
+  // Serial first: it tells two devices of one product apart when the line is cut.
   const detail = [
-    file ? `File ${file.fileName}` : 'No device file in the project',
+    serialNumber !== null ? `Serial ${hex(serialNumber, 8)}` : null,
+    file ? `file ${file.fileName}` : 'no device file in the project',
     !file && names.read && vendorId !== null ? vendor(vendorId) : null,
     revision !== null ? `revision ${hex(revision, 8)}` : null,
-    serialNumber !== null ? `serial ${hex(serialNumber, 8)}` : null,
   ]
     .filter(Boolean)
     .join(', ')

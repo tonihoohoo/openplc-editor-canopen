@@ -1,3 +1,4 @@
+import { cn } from '@root/frontend/utils/cn'
 import type {
   CanopenDefaultSupervision,
   CanopenNetworkSettings,
@@ -16,7 +17,7 @@ import {
 } from '@root/middleware/shared/utils/canopen'
 
 import { CheckboxField, NumberField, SelectField, type SelectOption, TextField } from './fields'
-import { cardClassName, headingClassName } from './styles'
+import { cardClassName, headingClassName, hintClassName } from './styles'
 
 type NetworkSettingsProps = {
   network: CanopenNetworkSettings
@@ -177,7 +178,7 @@ const NetworkSettings = ({ network, nodes, cycleUs, onChange }: NetworkSettingsP
           ) : null}
         </div>
         {network.syncMode === 'plc_cycle' ? (
-          <p className='mt-2 text-[10px] text-neutral-500 dark:text-neutral-500'>
+          <p className={cn('mt-2', hintClassName)}>
             {cycleUs === null
               ? 'The project has no cyclic task, so the SYNC period is not known.'
               : `The PLC cycle is ${cycleUs / 1000} ms.`}
@@ -265,7 +266,7 @@ const NetworkSettings = ({ network, nodes, cycleUs, onChange }: NetworkSettingsP
             onChange={(emcy) => onChange({ newNodeDefaults: { ...newNodeDefaults, emcy } })}
           />
         </div>
-        <p className='mt-2 text-[10px] text-neutral-500 dark:text-neutral-500'>
+        <p className={cn('mt-2', hintClassName)}>
           Used when a node is added; nodes already on the network keep their settings.
         </p>
       </div>

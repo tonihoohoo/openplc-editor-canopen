@@ -48,7 +48,7 @@ const TextAreaField = ({ label, value, onCommit, hint, placeholder, className, r
         onBlur={() => commit()}
         className={cn(inputClassName, 'h-auto resize-y py-1.5 leading-snug')}
       />
-      {error ? <span className='text-[10px] text-red-600 dark:text-red-400'>{error}</span> : null}
+      {error ? <span className='text-xs text-red-600 dark:text-red-400'>{error}</span> : null}
       {!error && hint ? <span className={hintClassName}>{hint}</span> : null}
     </label>
   )

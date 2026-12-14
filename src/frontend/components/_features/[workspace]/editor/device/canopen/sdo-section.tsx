@@ -221,7 +221,7 @@ const SdoSection = ({ node, network, warnings, onChange, onGoTo }: SdoSectionPro
                     }),
                 }
                 const jumpError = jumpProblem ? (
-                  <span className='block text-[10px] text-red-600 dark:text-red-400'>{jumpProblem}</span>
+                  <span className='block text-xs text-red-600 dark:text-red-400'>{jumpProblem}</span>
                 ) : null
                 return (
                   <SortableRow
@@ -343,11 +343,11 @@ const SdoSection = ({ node, network, warnings, onChange, onGoTo }: SdoSectionPro
                         />
                       )}
                       {NEVER_WRITTEN_INDICES.has(sdo.index) ? (
-                        <span className='text-[10px] text-red-600 dark:text-red-400'>
+                        <span className='text-xs text-red-600 dark:text-red-400'>
                           The master never writes 0x1010 or 0x1011.
                         </span>
                       ) : !encoded.ok ? (
-                        <span className='text-[10px] text-red-600 dark:text-red-400'>{encoded.message}</span>
+                        <span className='text-xs text-red-600 dark:text-red-400'>{encoded.message}</span>
                       ) : warning ? (
                         <span className='text-[10px] text-amber-600 dark:text-amber-400'>{warning}</span>
                       ) : null}

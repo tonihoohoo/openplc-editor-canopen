@@ -469,7 +469,7 @@ const ObjectRow = ({
         <tr>
           <td colSpan={columns} className='px-2 pb-1.5'>
             {problems.map((p) => (
-              <p key={p} role='alert' className='text-[10px] text-red-600 dark:text-red-400'>
+              <p key={p} role='alert' className='text-xs text-red-600 dark:text-red-400'>
                 {p}
               </p>
             ))}
@@ -667,7 +667,7 @@ const GroupField = ({ config, object, change }: DetailsStripProps) => {
         ))}
       </datalist>
       {error ? (
-        <span className='text-[10px] text-red-600 dark:text-red-400'>{error}</span>
+        <span className='text-xs text-red-600 dark:text-red-400'>{error}</span>
       ) : (
         <span className={hintClassName}>XDD parameter group; a master lists the objects by it</span>
       )}

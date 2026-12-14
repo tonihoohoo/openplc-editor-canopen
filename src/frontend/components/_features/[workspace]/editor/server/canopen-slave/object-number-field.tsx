@@ -99,7 +99,7 @@ const ObjectNumberField = ({ config, object, onPlace }: ObjectNumberFieldProps) 
           </div>
         </Popover.Anchor>
         {error ? (
-          <span role='alert' className='w-[280px] text-[10px] text-red-600 dark:text-red-400'>
+          <span role='alert' className='w-[280px] text-xs text-red-600 dark:text-red-400'>
             {error}
           </span>
         ) : null}

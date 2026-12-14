@@ -121,7 +121,7 @@ const NumberField = ({
         className={inputClassName}
       />
       {error ? (
-        <span role='alert' id={errorId} className='text-[10px] text-red-600 dark:text-red-400'>
+        <span role='alert' id={errorId} className='text-xs text-red-600 dark:text-red-400'>
           <span>{error.split('\n')[0]}</span> {error.split('\n').slice(1).join(' ')}
         </span>
       ) : (
@@ -198,7 +198,7 @@ const TextField = ({ label, value, onCommit, hint, placeholder, className, hideL
         className={inputClassName}
       />
       {error ? (
-        <span role='alert' id={errorId} ref={errorRef} className='text-[10px] text-red-600 dark:text-red-400'>
+        <span role='alert' id={errorId} ref={errorRef} className='text-xs text-red-600 dark:text-red-400'>
           {error}
         </span>
       ) : null}
