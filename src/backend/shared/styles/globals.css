@@ -843,12 +843,12 @@
   color: #404040;
 }
 
-/* Classic skin on CANopen pages: black text, dark grey secondary text, navy headings and selection. */
+/* ── CANopen pages: black text, dark grey secondary text, navy headings and selection ── */
 .nineties .canopen-page .text-neutral-850,
 .nineties .canopen-page .text-neutral-900,
 .nineties .canopen-page .text-neutral-950,
 .nineties .canopen-page .text-neutral-1000 {
-  color: #000000;
+  color: #0a0a0a;
 }
 
 .nineties .canopen-page .text-neutral-500,
