@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import type { OpenPLCStore } from '../store'
+
 // Only the currently focused project control can have a pending edit.
 // Native menu commands leave focus in the renderer.
 const pending = new WeakMap<Element, () => boolean | void>()
@@ -18,4 +20,18 @@ export function flushCanopenDraft() {
   if (pending.get(field)?.() !== false) return true
   field.scrollIntoView?.({ block: 'nearest' })
   return false
+}
+
+/** Closes the active CANopen master or slave page through the unsaved-changes flow; false when another page is active. */
+export function closeCanopenTab(store: OpenPLCStore): boolean {
+  const state = store.getState()
+  const name = state.editor.meta.name
+  const isCanopen =
+    (state.editor.type === 'plc-remote-device' &&
+      state.project.data.remoteDevices?.some((d) => d.name === name && d.protocol === 'canopen')) ||
+    (state.editor.type === 'plc-server' &&
+      state.project.data.servers?.some((s) => s.name === name && s.protocol === 'canopen-slave'))
+  if (!isCanopen) return false
+  state.sharedWorkspaceActions.closeFile(name)
+  return true
 }

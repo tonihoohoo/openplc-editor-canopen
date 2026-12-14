@@ -1,11 +1,11 @@
 import * as MenuPrimitive from '@radix-ui/react-menubar'
-import { flushCanopenDraft } from '@root/frontend/services/canopen-draft'
 import { useEffect, useState } from 'react'
 
 import { useAppUpdate, useCapabilities, useProject } from '../../../../../middleware/shared/providers'
 import { useIsEditingLocked } from '../../../../hooks/use-editing-lock'
 import { useHandleRemoveTab } from '../../../../hooks/use-remove-tab'
 import { i18n } from '../../../../locales/i18n'
+import { flushCanopenDraft } from '../../../../services/canopen-draft'
 import { executeExportPlcopen } from '../../../../services/export-actions'
 import { executeSaveActiveFile, executeSaveProject } from '../../../../services/save-actions'
 import { executeSaveProjectAs } from '../../../../services/save-project-as'

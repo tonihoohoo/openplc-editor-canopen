@@ -199,7 +199,9 @@ export interface TargetCapabilities {
 
   /** EtherCAT slaves. */
   ethercat: boolean
-  canopen?: boolean
+
+  /** CANopen master and slave. */
+  canopen: boolean
 
   /* ---------------------------------------------------------------
    * Server protocols — expose existing IEC addresses to external

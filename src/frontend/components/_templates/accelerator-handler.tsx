@@ -1,7 +1,7 @@
-import { decidingCanopenClose, flushCanopenDraft } from '@root/frontend/services/canopen-draft'
 import { useCallback, useEffect } from 'react'
 
 import { useAccelerator, useCapabilities, useProject, useTheme, useWindow } from '../../../middleware/shared/providers'
+import { closeCanopenTab, decidingCanopenClose, flushCanopenDraft } from '../../services/canopen-draft'
 import { executeExportPlcopen } from '../../services/export-actions'
 import { openDiagnosticsTab } from '../../services/io-diagnostics/open-tab'
 import { requestAppRefresh } from '../../services/refresh-app'
@@ -312,18 +312,7 @@ const AcceleratorHandler = () => {
   useEffect(() => {
     const unsub = accelerator.onCloseTab(() => {
       if (!hasOpenProject(store)) return
-      if (!flushCanopenDraft()) return
-      const state = store.getState()
-      const name = state.editor.meta.name
-      if (
-        (state.editor.type === 'plc-remote-device' &&
-          state.project.data.remoteDevices?.some((d) => d.name === name && d.protocol === 'canopen')) ||
-        (state.editor.type === 'plc-server' &&
-          state.project.data.servers?.some((s) => s.name === name && s.protocol === 'canopen-slave'))
-      ) {
-        state.sharedWorkspaceActions.closeFile(name)
-        return
-      }
+      if (!flushCanopenDraft() || closeCanopenTab(store)) return
       removeTab(selectedProjectTreeLeaf.label)
     })
     return unsub

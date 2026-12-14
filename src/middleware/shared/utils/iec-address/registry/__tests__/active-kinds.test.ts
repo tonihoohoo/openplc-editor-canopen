@@ -6,6 +6,7 @@ const NO_PRODUCER = {
   modbusTcpMaster: false,
   modbusRtuMaster: false,
   ethercat: false,
+  canopen: false,
 }
 
 describe('activeKindsFor the Modbus master pair', () => {

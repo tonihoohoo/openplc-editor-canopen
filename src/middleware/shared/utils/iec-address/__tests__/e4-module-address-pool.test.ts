@@ -19,6 +19,7 @@ const caps: Caps = {
   modbusTcpMaster: true,
   modbusRtuMaster: true,
   ethercat: true,
+  canopen: true,
 }
 
 const makeModule = (

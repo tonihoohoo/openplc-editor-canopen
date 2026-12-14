@@ -105,7 +105,14 @@ describe('CANopen device in the project store', () => {
     })
     const off = buildAddressPool(
       { pinMapping: { pins: [] }, remoteDevices: [canopenDevice('CANopen_1', configWith(node))] },
-      { pinMapping: false, vppIo: false, modbusTcpMaster: true, modbusRtuMaster: false, ethercat: false },
+      {
+        pinMapping: false,
+        vppIo: false,
+        modbusTcpMaster: true,
+        modbusRtuMaster: false,
+        ethercat: false,
+        canopen: false,
+      },
     )
     expect(off.byAddress.size).toBe(0)
   })
