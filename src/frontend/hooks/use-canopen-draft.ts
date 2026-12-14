@@ -19,25 +19,25 @@ export function useCanopenDraft<T extends HTMLElement>(
   latest.current = { commit, dirty, revert }
 
   useLayoutEffect(() => {
-    if (!ref.current) return
-    return registerCanopenDraft(ref.current, {
+    const element = ref.current
+    if (!element) return
+    const project = store.getState().project.meta.path
+    const unregister = registerCanopenDraft(element, {
       commit: () => latest.current.commit(true),
       revert: () => latest.current.revert(),
       dirty: () => latest.current.dirty,
     })
-  }, [])
+    return () => {
+      unregister()
+      // Runs before the field leaves the DOM: only a field still focused has text no blur committed.
+      const focused = typeof document !== 'undefined' && document.activeElement === element
+      if (focused && latest.current.dirty && store.getState().project.meta.path === project) latest.current.commit()
+    }
+  }, [store])
 
   useEffect(() => {
     if (dirty) markCanopenPageUnsaved(store)
   }, [dirty, store])
-
-  useEffect(() => {
-    const project = store.getState().project.meta.path
-    return () => {
-      // Skip when the project closed or changed under the field.
-      if (latest.current.dirty && store.getState().project.meta.path === project) latest.current.commit()
-    }
-  }, [store])
 
   return ref
 }
