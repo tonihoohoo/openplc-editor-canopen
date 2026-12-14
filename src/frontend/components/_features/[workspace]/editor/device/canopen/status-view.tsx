@@ -66,7 +66,7 @@ export const BusStatusLine = ({ live }: { live: CanopenLiveStatus }) => {
       data-testid='canopen-bus-status'
       className={cn(
         'text-xs',
-        bad ? 'text-red-600 dark:text-red-400' : 'text-neutral-600 dark:text-neutral-400',
+        bad ? 'text-red-600 dark:text-red-400' : 'text-neutral-800 dark:text-neutral-400',
         live.stale && 'opacity-50',
       )}
     >
@@ -80,7 +80,7 @@ export const BusStatusLine = ({ live }: { live: CanopenLiveStatus }) => {
 
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
   <>
-    <dt className='text-neutral-500 dark:text-neutral-400'>{label}</dt>
+    <dt className='text-neutral-800 dark:text-neutral-400'>{label}</dt>
     <dd className='text-neutral-850 dark:text-neutral-200'>{children}</dd>
   </>
 )
@@ -92,7 +92,9 @@ const EventList = ({ events }: { events: CanopenEvent[] }) =>
     <ul className='flex flex-col gap-1 text-xs'>
       {events.map((e, i) => (
         <li key={`${e.time}-${i}`} className='flex gap-3'>
-          <span className='w-[80px] shrink-0 font-mono text-neutral-500'>{localTime(e.time)}</span>
+          <span className='w-[80px] shrink-0 font-mono text-neutral-800 dark:text-neutral-400'>
+            {localTime(e.time)}
+          </span>
           <span className='text-neutral-850 dark:text-neutral-200'>{eventText(e)}</span>
         </li>
       ))}

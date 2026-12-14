@@ -46,7 +46,14 @@ import { PdoSection } from './pdo-section'
 import { useScrollBackOnSwitch } from './scroll'
 import { SdoSection } from './sdo-section'
 import { NodeStatusTab } from './status-view'
-import { cardClassName, headingClassName, hintClassName, iconButtonClassName, secondaryButtonClassName } from './styles'
+import {
+  cardClassName,
+  headingClassName,
+  hintClassName,
+  iconButtonClassName,
+  labelClassName,
+  secondaryButtonClassName,
+} from './styles'
 
 type NodeTab = 'general' | 'inputs' | 'outputs' | 'sdos' | 'status' | 'online'
 
@@ -745,7 +752,7 @@ const NodePanel = ({
               <Card title='Node state'>
                 <div className='grid max-w-[640px] grid-cols-2 items-start gap-4'>
                   <div className='flex flex-col gap-1'>
-                    <span className='text-xs font-medium text-neutral-700 dark:text-neutral-300'>Address</span>
+                    <span className={labelClassName}>Address</span>
                     <span className='font-mono text-xs text-neutral-850 dark:text-neutral-300'>
                       {node.state.iecLocation || '-'}
                     </span>

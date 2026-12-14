@@ -423,7 +423,7 @@ const CanopenEditor = () => {
                   trail,
                 )}
             </h2>
-            <p className={cn('text-sm text-neutral-600 dark:text-neutral-400', !on && 'opacity-50')}>
+            <p className={cn('text-sm text-neutral-800 dark:text-neutral-400', !on && 'opacity-50')}>
               {config.network.interface}
               {config.network.bitrate > 0 ? `, ${config.network.bitrate / 1000} kbit/s` : ''}, master node ID{' '}
               {config.network.masterNodeId}, {config.nodes.length} node{config.nodes.length === 1 ? '' : 's'}
@@ -435,7 +435,7 @@ const CanopenEditor = () => {
         </div>
         {live ? <BusStatusLine live={live} /> : null}
         {status && !on ? (
-          <p data-testid='canopen-bus-status' className='text-xs text-neutral-600 dark:text-neutral-400'>
+          <p data-testid='canopen-bus-status' className='text-xs text-neutral-800 dark:text-neutral-400'>
             Off in the project
           </p>
         ) : null}

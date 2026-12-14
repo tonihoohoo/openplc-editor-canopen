@@ -114,7 +114,7 @@ export const DevicePanel = (props: DevicePanelProps) => {
         <dl className='grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-xs'>
           {props.reportedName ? (
             <>
-              <dt className='text-neutral-500 dark:text-neutral-400'>Device name</dt>
+              <dt className='text-neutral-800 dark:text-neutral-400'>Device name</dt>
               <dd className='text-neutral-850 dark:text-neutral-200'>{props.reportedName}</dd>
             </>
           ) : null}
@@ -186,7 +186,7 @@ const PanelTab = ({ value, label, active }: { value: string; label: string; acti
 
 const IdentityRow = ({ label, value, name }: { label: string; value: number | null; name?: string | null }) => (
   <>
-    <dt className='text-neutral-500 dark:text-neutral-400'>{label}</dt>
+    <dt className='text-neutral-800 dark:text-neutral-400'>{label}</dt>
     <dd className='font-mono text-neutral-850 dark:text-neutral-200'>
       {value === null ? 'not read' : hex(value, 8)}
       {name ? <span className='ml-2 font-sans'>{name}</span> : null}
