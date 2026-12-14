@@ -1,3 +1,5 @@
+import './classic-skin.css'
+
 import * as Tabs from '@radix-ui/react-tabs'
 import { toast } from '@root/frontend/components/_features/[app]/toast/use-toast'
 import { APP_VERSION } from '@root/frontend/data/constants/app-version'
@@ -6,6 +8,7 @@ import { useCanopenOnline } from '@root/frontend/hooks/use-canopen-online'
 import { useCanopenOnlineReads } from '@root/frontend/hooks/use-canopen-online-reads'
 import { useCanopenStatus } from '@root/frontend/hooks/use-canopen-status'
 import { useIsEditingLocked } from '@root/frontend/hooks/use-editing-lock'
+import { recordCanopenChange } from '@root/frontend/services/canopen-history'
 import { useOpenPLCStore, useOpenPLCStoreApi } from '@root/frontend/store'
 import { selectIsEditingLocked } from '@root/frontend/store/slices/workspace/selectors'
 import { cn } from '@root/frontend/utils/cn'
@@ -261,11 +264,7 @@ const CanopenEditor = () => {
         toast({ title: 'Cannot change the CANopen network', description: result.message, variant: 'fail' })
         return
       }
-      state.snapshotActions.pushToHistory(deviceName, { variables: [], body: null, canopenConfig: current })
-      // Preserve the last saved device for the tab's Don't Save action.
-      if (state.files[deviceName]?.saved)
-        state.fileActions.updateFile({ name: deviceName, cleanState: { canopenConfig: current } })
-      state.sharedWorkspaceActions.handleFileAndWorkspaceSavedState(deviceName)
+      recordCanopenChange(store, 'master', deviceName, current)
     },
     [store, deviceName],
   )

@@ -1,9 +1,12 @@
+import '../../device/canopen/classic-skin.css'
+
 import * as Tabs from '@radix-ui/react-tabs'
 import { toast } from '@root/frontend/components/_features/[app]/toast/use-toast'
 import { useAliasRegistry } from '@root/frontend/hooks/use-alias-registry'
 import { useCanopenExpertView } from '@root/frontend/hooks/use-canopen-expert-view'
 import { type CanopenSlaveLiveStatus, useCanopenSlaveStatus } from '@root/frontend/hooks/use-canopen-status'
 import { useIsEditingLocked } from '@root/frontend/hooks/use-editing-lock'
+import { recordCanopenChange } from '@root/frontend/services/canopen-history'
 import { useOpenPLCStore, useOpenPLCStoreApi } from '@root/frontend/store'
 import { selectIsEditingLocked } from '@root/frontend/store/slices/workspace/selectors'
 import { cn } from '@root/frontend/utils/cn'
@@ -220,11 +223,7 @@ const CanopenSlaveEditor = () => {
         toast({ title: 'Cannot change the CANopen slave', description: result.message, variant: 'fail' })
         return
       }
-      state.snapshotActions.pushToHistory(name, { variables: [], body: null, canopenSlaveConfig: current })
-      // Preserve the last saved device for the tab's Don't Save action.
-      if (state.files[name]?.saved)
-        state.fileActions.updateFile({ name: name, cleanState: { canopenSlaveConfig: current } })
-      state.sharedWorkspaceActions.handleFileAndWorkspaceSavedState(name)
+      recordCanopenChange(store, 'slave', name, current)
     },
     [store, name],
   )

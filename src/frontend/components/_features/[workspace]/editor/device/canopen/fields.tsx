@@ -97,7 +97,11 @@ const NumberField = ({
     if (refusal && saving) return false
     if (refusal || parsed === value) setText(formatNumber(value, hex, hexWidth))
   }
-  const draftRef = useCanopenDraft<HTMLInputElement>(commit)
+  const shown = formatNumber(value, hex, hexWidth)
+  const draftRef = useCanopenDraft<HTMLInputElement>(commit, text !== shown, () => {
+    setText(shown)
+    setError(null)
+  })
 
   return (
     <label className={cn('flex flex-col gap-1', className)} title={disabledReason ?? undefined}>
@@ -169,7 +173,10 @@ const TextField = ({ label, value, onCommit, hint, placeholder, className, hideL
     if (refusal && saving) return false
     if (refusal) setText(value)
   }
-  const draftRef = useCanopenDraft<HTMLInputElement>(commit)
+  const draftRef = useCanopenDraft<HTMLInputElement>(commit, text.trim() !== value, () => {
+    setText(value)
+    setError(null)
+  })
 
   return (
     <label className={cn('flex flex-col gap-1', className)}>

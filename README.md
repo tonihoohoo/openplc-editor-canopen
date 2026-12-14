@@ -21,7 +21,7 @@ Everything not listed here works as in upstream OpenPLC Editor.
 CANopen:
 
 - CANopen network and nodes as a remote device, with PDO entries mapped to PLC variables: [docs/canopen.md](docs/canopen.md#using-it)
-- CANopen pages commit the focused field on save, build and close, keep their changes in the undo history and restore the saved settings on Don't Save: [docs/canopen.md](docs/canopen.md#editing-and-saving)
+- CANopen pages mark the page unsaved at the first keystroke, commit the focused field on save, keep their changes in the undo history and restore the saved settings on Don't Save: [docs/canopen.md](docs/canopen.md#editing-and-saving)
 - Nodes from EDS, DCF, XDD and XDC files with a CiA 306 / CiA 311 check, and export to EDS, DCF, XDD, XDC, DBC and HTML: [docs/canopen.md](docs/canopen.md#device-files)
 - Node startup and supervision options, startup SDOs and their refusal policies: [docs/canopen.md](docs/canopen.md#startup-and-supervision-options)
 - CANopen device commissioning (File menu), one device at a time with the PLC stopped: find the devices on the bus, set a node ID or bit rate over LSS (CiA 305), read and write objects, save to the device or restore its defaults, and add it to the project: [docs/canopen.md](docs/canopen.md#device-commissioning)

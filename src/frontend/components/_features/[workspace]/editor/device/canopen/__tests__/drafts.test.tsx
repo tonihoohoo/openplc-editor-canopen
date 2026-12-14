@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { flushCanopenDraft } from '@root/frontend/services/canopen-draft'
+import { createStoreWrapper, createTestStore } from '@root/frontend/store/testing'
 import { decimalInput } from '../decimal-input'
 import { NumberField } from '../fields'
 
@@ -29,6 +30,7 @@ it('flushes without blur and explains collisions', () => {
         commits.push(n)
       }}
     />,
+    { wrapper: createStoreWrapper(createTestStore()) },
   )
   const input = screen.getByLabelText('ID')
   input.focus()

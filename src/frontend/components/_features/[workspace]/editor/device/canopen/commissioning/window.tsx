@@ -1,3 +1,5 @@
+import '../classic-skin.css'
+
 import { CloseIcon } from '@root/frontend/assets/icons/interface/Close'
 import { Modal, ModalContent, ModalTitle } from '@root/frontend/components/_molecules/modal'
 import { type CanopenCommissioning, useCanopenCommissioning } from '@root/frontend/hooks/use-canopen-commissioning'
@@ -163,7 +165,6 @@ export const CanopenCommissioningWindow = () => {
                   initiator.current?.focus()
                 }}
                 onInteractOutside={(e) => e.preventDefault()}
-                data-canopen-close-decision=''
                 role='alertdialog'
                 aria-label='Close the window?'
                 className='canopen-hint text-sm text-neutral-850 dark:text-neutral-200'

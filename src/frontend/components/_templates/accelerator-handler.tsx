@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from 'react'
 
 import { useAccelerator, useCapabilities, useProject, useTheme, useWindow } from '../../../middleware/shared/providers'
-import { closeCanopenTab, decidingCanopenClose, flushCanopenDraft } from '../../services/canopen-draft'
+import { canopenHistoryCommand } from '../../services/canopen-history'
 import { executeExportPlcopen } from '../../services/export-actions'
 import { openDiagnosticsTab } from '../../services/io-diagnostics/open-tab'
 import { requestAppRefresh } from '../../services/refresh-app'
@@ -25,7 +25,7 @@ const quitAppRequest = (isUnsaved: boolean, openModal: (modal: ModalTypes, data?
 }
 
 // The native menu disables project-only items on the start screen; this covers a keypress that beats the rebuild.
-const hasOpenProject = (store: OpenPLCStore) => !decidingCanopenClose() && store.getState().project.meta.path !== ''
+const hasOpenProject = (store: OpenPLCStore) => store.getState().project.meta.path !== ''
 
 /** Whether editing accelerators are refused because a debug session is open. */
 const isEditingLocked = (store: OpenPLCStore) => selectIsEditingLocked(store.getState())
@@ -76,8 +76,7 @@ const AcceleratorHandler = () => {
    */
   useEffect(() => {
     const unsub = accelerator.onCreateProject(() => {
-      if (!flushCanopenDraft()) return
-      if (store.getState().workspace.editingState !== 'unsaved') {
+      if (editingState !== 'unsaved') {
         openModal('create-project', null)
       } else {
         openModal('save-changes-project', {
@@ -86,7 +85,7 @@ const AcceleratorHandler = () => {
       }
     })
     return unsub
-  }, [store, accelerator, openModal])
+  }, [editingState, accelerator, openModal])
 
   /**
    * Open project via file picker
@@ -101,8 +100,7 @@ const AcceleratorHandler = () => {
    */
   useEffect(() => {
     const unsub = accelerator.onOpenProject(() => {
-      if (!flushCanopenDraft()) return
-      switch (store.getState().workspace.editingState) {
+      switch (editingState) {
         case 'saved':
         case 'initial-state':
           void (async () => {
@@ -173,8 +171,7 @@ const AcceleratorHandler = () => {
 
   useEffect(() => {
     const unsub = accelerator.onOpenRecent((projectPath: string) => {
-      if (!flushCanopenDraft()) return
-      switch (store.getState().workspace.editingState) {
+      switch (editingState) {
         case 'saved':
         case 'initial-state':
           void openRecentProject(projectPath, false)
@@ -197,7 +194,7 @@ const AcceleratorHandler = () => {
       }
     })
     return unsub
-  }, [store, accelerator, openModal, openRecentProject])
+  }, [editingState, accelerator, openModal, openRecentProject])
 
   /**
    * Close project
@@ -205,7 +202,6 @@ const AcceleratorHandler = () => {
   useEffect(() => {
     const unsub = accelerator.onCloseProject(() => {
       if (!hasOpenProject(store)) return
-      if (!flushCanopenDraft()) return
       closeProject()
     })
     return unsub
@@ -243,7 +239,6 @@ const AcceleratorHandler = () => {
    */
   useEffect(() => {
     const unsub = accelerator.onRetrieveProject(() => {
-      if (!flushCanopenDraft()) return
       openModal('retrieve-project', null)
     })
     return unsub
@@ -253,14 +248,13 @@ const AcceleratorHandler = () => {
   useEffect(() => {
     if (!accelerator.onCanopenCommissioning) return
     return accelerator.onCanopenCommissioning(() => {
-      if (!hasOpenProject(store) || !flushCanopenDraft()) return
+      if (!hasOpenProject(store)) return
       openModal('canopen-commissioning', null)
     })
   }, [accelerator, openModal, store])
 
   useEffect(() => {
     const unsub = accelerator.onImportPlcopen(() => {
-      if (!flushCanopenDraft()) return
       if (isEditingLocked(store)) return
       openModal('confirm-plcopen-import', null)
     })
@@ -312,7 +306,6 @@ const AcceleratorHandler = () => {
   useEffect(() => {
     const unsub = accelerator.onCloseTab(() => {
       if (!hasOpenProject(store)) return
-      if (!flushCanopenDraft() || closeCanopenTab(store)) return
       removeTab(selectedProjectTreeLeaf.label)
     })
     return unsub
@@ -394,6 +387,7 @@ const AcceleratorHandler = () => {
   useEffect(() => {
     const unsub = accelerator.onUndo(() => {
       if (!hasOpenProject(store) || isEditingLocked(store) || !meta?.name) return
+      if (canopenHistoryCommand(store, 'undo')) return
       const current = store.getState().editor
       if (current.type === 'plc-hmi') {
         store.getState().hmiDesignerActions.undo(current.meta.kind, current.meta.name)
@@ -407,6 +401,7 @@ const AcceleratorHandler = () => {
   useEffect(() => {
     const unsub = accelerator.onRedo(() => {
       if (!hasOpenProject(store) || isEditingLocked(store) || !meta?.name) return
+      if (canopenHistoryCommand(store, 'redo')) return
       const current = store.getState().editor
       if (current.type === 'plc-hmi') {
         store.getState().hmiDesignerActions.redo(current.meta.kind, current.meta.name)
@@ -422,18 +417,16 @@ const AcceleratorHandler = () => {
    */
   useEffect(() => {
     const unsub = accelerator.onQuitApp(() => {
-      if (!flushCanopenDraft()) return
-      quitAppRequest(store.getState().workspace.editingState === 'unsaved', openModal)
+      quitAppRequest(editingState === 'unsaved', openModal)
     })
     return unsub
-  }, [store, accelerator, openModal])
+  }, [editingState, accelerator, openModal])
 
   /**
    * Refresh (Cmd+R / Ctrl+R from the native menu)
    */
   useEffect(() => {
     const unsub = accelerator.onRefresh(() => {
-      if (!flushCanopenDraft()) return
       requestAppRefresh(store.getState().workspace.editingState, openModal, windowPort)
     })
     return unsub
@@ -467,7 +460,6 @@ const AcceleratorHandler = () => {
     if (!capabilities.isNativeApplication) return
 
     const unsub = windowPort.onCloseRequested(() => {
-      if (!flushCanopenDraft()) return
       setCloseWindow(true)
     })
     return unsub
@@ -477,7 +469,6 @@ const AcceleratorHandler = () => {
     if (!capabilities.isNativeApplication) return
 
     const unsub = windowPort.onQuitRequested?.(() => {
-      if (!flushCanopenDraft()) return
       quitAppRequest(store.getState().workspace.editingState === 'unsaved', openModal)
     })
     return unsub
@@ -509,8 +500,7 @@ const AcceleratorHandler = () => {
 
       if (systemConfigs.OS === 'darwin' || close.app) return
 
-      if (!flushCanopenDraft()) return
-      quitAppRequest(store.getState().workspace.editingState === 'unsaved', openModal)
+      quitAppRequest(editingState === 'unsaved', openModal)
       e.returnValue = false
     }
 
@@ -522,7 +512,7 @@ const AcceleratorHandler = () => {
     close.app,
     capabilities.isDevMode,
     systemConfigs.OS,
-    store,
+    editingState,
     openModal,
     windowPort,
   ])

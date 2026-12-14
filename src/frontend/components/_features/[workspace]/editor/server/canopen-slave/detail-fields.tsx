@@ -34,7 +34,10 @@ const TextAreaField = ({ label, value, onCommit, hint, placeholder, className, r
     if (refusal && saving) return false
     if (refusal) setText(value)
   }
-  const draftRef = useCanopenDraft<HTMLTextAreaElement>(commit)
+  const draftRef = useCanopenDraft<HTMLTextAreaElement>(commit, text.trim() !== value, () => {
+    setText(value)
+    setError(null)
+  })
   return (
     <label className={cn('flex flex-col gap-1', className)}>
       <span className={labelClassName}>{label}</span>

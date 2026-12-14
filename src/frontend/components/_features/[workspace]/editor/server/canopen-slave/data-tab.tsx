@@ -643,7 +643,10 @@ const GroupField = ({ config, object, change }: DetailsStripProps) => {
     const known = slaveGroups(config).find((g) => g.toLowerCase() === next.toLowerCase())
     change({ group: next === '' ? undefined : (known ?? next) })
   }
-  const draftRef = useCanopenDraft<HTMLInputElement>(commit)
+  const draftRef = useCanopenDraft<HTMLInputElement>(commit, text.trim() !== (object.group ?? ''), () => {
+    setText(object.group ?? '')
+    setError(null)
+  })
   return (
     <label className='flex flex-col gap-1'>
       <span className={labelClassName}>Group</span>

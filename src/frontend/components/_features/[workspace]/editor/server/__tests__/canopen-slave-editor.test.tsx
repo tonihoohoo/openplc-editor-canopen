@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { canopenHistoryCommand, discardCanopenChanges } from '@root/frontend/services/canopen-history'
 import userEvent from '@testing-library/user-event'
 
 import type { OpenPLCStore } from '@root/frontend/store'
@@ -60,13 +61,12 @@ describe('CanopenSlaveEditor', () => {
 
   it('undoes a committed slave ID as one edit and supports redo', () => {
     type(screen.getByLabelText('Node ID'), '025')
-    expect(store.getState().undoRedo[NAME].past).toHaveLength(1)
     act(() => {
-      store.getState().snapshotActions.undo(NAME)
+      canopenHistoryCommand(store, 'undo')
     })
     expect(config()?.nodeId).toBe(5)
     act(() => {
-      store.getState().snapshotActions.redo(NAME)
+      canopenHistoryCommand(store, 'redo')
     })
     expect(config()?.nodeId).toBe(25)
   })
@@ -575,5 +575,83 @@ describe('CanopenSlaveEditor', () => {
     expect(within(dialog).getByTestId('canopen-export-losses-note').textContent).toContain('Pick XDD')
     fireEvent.click(within(dialog).getByLabelText(/XDD/))
     expect(within(dialog).queryByTestId('canopen-export-losses')).toBeNull()
+  })
+})
+
+describe('CanopenSlaveEditor unsaved text and history', () => {
+  let unmount: () => void
+  beforeEach(() => {
+    localStorage.clear()
+    store = createTestStore()
+    seed({ ...defaultCanopenSlaveConfig('demo'), interface: 'can1' })
+    store.getState().fileActions.addFile({ name: NAME, type: 'server', filePath: 'slave' })
+    store.getState().fileActions.updateFile({ name: NAME, saved: true })
+    store.getState().workspaceActions.setEditingState('saved')
+    unmount = render(<CanopenSlaveEditor />, { wrapper: createStoreWrapper(store, portsWithRuntime()) }).unmount
+  })
+
+  afterEach(cleanup)
+
+  const nodeId = () => screen.getByLabelText<HTMLInputElement>('Node ID')
+
+  it('marks the page unsaved at the first keystroke without committing', () => {
+    nodeId().focus()
+    fireEvent.change(nodeId(), { target: { value: '25' } })
+    expect(store.getState().files[NAME].saved).toBe(false)
+    expect(store.getState().workspace.editingState).toBe('unsaved')
+    expect(config()?.nodeId).toBe(5)
+  })
+
+  it('commits typed text when the page closes without a blur', () => {
+    nodeId().focus()
+    fireEvent.change(nodeId(), { target: { value: '25' } })
+    act(() => unmount())
+    expect(config()?.nodeId).toBe(25)
+  })
+
+  it('reverts typed text on Undo before undoing a page change', () => {
+    type(nodeId(), '25')
+    nodeId().focus()
+    fireEvent.change(nodeId(), { target: { value: '30' } })
+    act(() => {
+      expect(canopenHistoryCommand(store, 'undo')).toBe(true)
+    })
+    expect(nodeId().value).toBe('25')
+    expect(config()?.nodeId).toBe(25)
+    act(() => {
+      canopenHistoryCommand(store, 'undo')
+    })
+    expect(config()?.nodeId).toBe(5)
+  })
+
+  it("restores the saved settings on Don't Save and forgets the history", () => {
+    type(nodeId(), '25')
+    act(() => {
+      expect(discardCanopenChanges(store, NAME)).toEqual({ success: true })
+    })
+    expect(config()?.nodeId).toBe(5)
+    act(() => {
+      canopenHistoryCommand(store, 'redo')
+      canopenHistoryCommand(store, 'undo')
+    })
+    expect(config()?.nodeId).toBe(5)
+  })
+
+  it('drops a history that no longer matches the project', () => {
+    type(nodeId(), '25')
+    const current = config()
+    if (!current) throw new Error('missing slave')
+    act(() => {
+      store.getState().projectActions.updateCanopenSlaveConfig(NAME, { ...current, nodeId: 40 })
+    })
+    act(() => {
+      canopenHistoryCommand(store, 'undo')
+    })
+    expect(config()?.nodeId).toBe(40)
+  })
+
+  it('leaves Undo to other pages', () => {
+    act(() => store.setState({ editor: createTestStore().getState().editor }))
+    expect(canopenHistoryCommand(store, 'undo')).toBe(false)
   })
 })

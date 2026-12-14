@@ -1089,7 +1089,7 @@ it('keeps the active CANopen edit dirty when Save File cannot write it', async (
     state.projectActions.updateCanopenConfig('bus', { ...cfg, network: { ...cfg.network, interface: 'vcan2' } })
     state.sharedWorkspaceActions.handleFileAndWorkspaceSavedState('bus')
   })
-  const unregister = registerCanopenDraft(field, commit)
+  const unregister = registerCanopenDraft(field, { commit, revert: () => {}, dirty: () => true })
   try {
     const port = makeProjectPort()
     vi.mocked(port.saveFile).mockResolvedValue({ success: false, error: 'disk full' })

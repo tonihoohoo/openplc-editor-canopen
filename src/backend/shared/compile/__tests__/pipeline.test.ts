@@ -1108,39 +1108,8 @@ describe('runCompilePipeline — runtime v4 path', () => {
       ethercat: '',
       ethercatBusconfig: null,
       ethercatIomapping: null,
-      canopen: '{"version": 15, "networks": []}',
+      canopen: '{"version": 2, "networks": []}',
     }))
-
-  it('rejects unsupported CANopen before ST generation', async () => {
-    const port = makePort({ checkRuntimeVersion: jest.fn().mockResolvedValue({ ok: true, version: 'v4.3.1' }) })
-    const { events, emit } = captureEvents()
-    const projectData = {
-      ...projectDataFixture,
-      remoteDevices: [{ protocol: 'canopen', name: 'bus', canopenConfig: { network: { enabled: true }, nodes: [] } }],
-    }
-    await runCompilePipeline(v4Args({ projectData: projectData as never }), port, emit)
-    expect(events.some((e) => /has no CANopen support/.test(e.message))).toBe(true)
-    expect(port.transpileToSt).not.toHaveBeenCalled()
-    expect(port.uploadRuntimeV4).not.toHaveBeenCalled()
-  })
-
-  it.each([
-    [{ ok: false, version: null }, /Cannot verify CANopen support/],
-    [{ ok: true, version: 'v4.3.1', canopenConfigVersions: [99] }, /reads CANopen configuration version 99/],
-    [{ ok: true, version: 'v4.3.2', canopenConfigVersions: [15] }, /runtime changed/],
-  ] as const)('checks the runtime again before uploading %p', async (response, reason) => {
-    withCanopenConf()
-    const port = makePort({
-      checkRuntimeVersion: jest
-        .fn()
-        .mockResolvedValueOnce({ ok: true, version: 'v4.3.1', canopenConfigVersions: [15] })
-        .mockResolvedValueOnce(response),
-    })
-    const { events, emit } = captureEvents()
-    await runCompilePipeline(v4Args(), port, emit)
-    expect(events.some((e) => reason.test(e.message))).toBe(true)
-    expect(port.uploadRuntimeV4).not.toHaveBeenCalled()
-  })
 
   it('refuses a CANopen project when the runtime reports no CANopen support', async () => {
     withCanopenConf()

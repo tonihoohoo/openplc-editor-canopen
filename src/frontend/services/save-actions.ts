@@ -1,4 +1,5 @@
 import { flushCanopenDraft } from '@root/frontend/services/canopen-draft'
+import { discardCanopenChanges } from '@root/frontend/services/canopen-history'
 import {
   HMI_SETTINGS_PATH,
   hmiScreenPath,
@@ -7,7 +8,6 @@ import {
   writeHmiFiles,
 } from '@root/middleware/shared/utils/hmi/project-files'
 
-import type { CanopenConfig, CanopenSlaveConfig } from '../../middleware/shared/ports/canopen-types'
 import type { PlatformCapabilities } from '../../middleware/shared/ports/platform-capabilities'
 import type {
   ProjectPort,
@@ -1307,19 +1307,6 @@ function reloadLibraryManagerFromCleanState(store: OpenPLCStore, fileName: strin
   }
 }
 
-type CanopenCleanState = { canopenConfig?: CanopenConfig; canopenSlaveConfig?: CanopenSlaveConfig }
-
-/** The clean state the CANopen editors record (`{ canopenConfig }` or `{ canopenSlaveConfig }`). */
-function isCanopenCleanState(value: unknown): value is CanopenCleanState {
-  return typeof value === 'object' && value !== null && ('canopenConfig' in value || 'canopenSlaveConfig' in value)
-}
-
-function clearDiscardedHistory(store: OpenPLCStore, name: string) {
-  const undoRedo = { ...store.getState().undoRedo }
-  delete undoRedo[name]
-  store.setState({ undoRedo })
-}
-
 export async function reloadFileFromDisk(
   store: OpenPLCStore,
   fileName: string,
@@ -1331,18 +1318,8 @@ export async function reloadFileFromDisk(
     // File entry vanished — nothing to revert; treat as success so the modal still closes the tab.
     return { success: true }
   }
-  // Device editors keep an immutable snapshot before their first unsaved change.
-  const snapshot = isCanopenCleanState(file.cleanState) ? file.cleanState : undefined
-  if (file.type === 'remote-device' && snapshot?.canopenConfig) {
-    const result = state.projectActions.updateCanopenConfig(fileName, snapshot.canopenConfig)
-    if (result.ok) clearDiscardedHistory(store, fileName)
-    return { success: result.ok }
-  }
-  if (file.type === 'server' && snapshot?.canopenSlaveConfig) {
-    const result = state.projectActions.updateCanopenSlaveConfig(fileName, snapshot.canopenSlaveConfig)
-    if (result.ok) clearDiscardedHistory(store, fileName)
-    return { success: result.ok }
-  }
+  const canopen = discardCanopenChanges(store, fileName)
+  if (canopen) return canopen
   if (file.type === 'library-manager') {
     return reloadLibraryManagerFromCleanState(store, fileName)
   }

@@ -2,6 +2,7 @@
 //   src/frontend/components/_features/[workspace]/editor/device/canopen/fields.tsx
 //   src/frontend/services/canopen-draft.ts
 //   src/frontend/hooks/use-canopen-draft.ts
+//   src/frontend/services/canopen-history.ts
 //   src/frontend/components/_features/[workspace]/editor/device/canopen/decimal-input.ts
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
@@ -118,12 +119,23 @@ test('native saves include the focused master and slave fields', async () => {
     await expect(network.getByText('Rejected 9.', { exact: false })).toHaveCount(0)
     await shot(page, 'compact-focused-save')
     const nodeName = network.getByLabel('Name', { exact: true })
+    const networkTab = page.getByRole('tab').filter({ has: page.getByText(/^(\* )?canopen_1$/) })
+    await command('Save File')
     await nodeName.fill('io2_edited')
+    // The first keystroke marks the page unsaved; the keyboard close hides the tab like any other.
+    await expect(networkTab.getByText('* canopen_1', { exact: true })).toBeVisible()
     await command('Close Tab')
-    await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await expect(networkTab).toHaveCount(0)
+    await page.getByText('canopen_1', { exact: true }).first().click()
     await expect(nodeName).toHaveValue('io2_edited')
-    await command('Close Tab')
-    await page.getByRole('button', { name: "Don't Save", exact: true }).click()
+    const closeFromTab = async (answer: string) => {
+      await networkTab.hover()
+      await networkTab.locator('svg').last().click()
+      await page.getByRole('button', { name: answer, exact: true }).click()
+    }
+    await closeFromTab('Cancel')
+    await expect(nodeName).toHaveValue('io2_edited')
+    await closeFromTab("Don't Save")
     await page.getByText('canopen_1', { exact: true }).first().click()
     await expect(nodeName).toHaveValue('io2')
     await review('network')
@@ -147,6 +159,15 @@ test('native saves include the focused master and slave fields', async () => {
     await save(true, 'Save File', '25')
     await shot(page, 'slave-focused-save')
     await review('slave')
+    // Close Project with text still in a field asks through the project prompt and saves it.
+    await page.getByText('canopen_1', { exact: true }).first().click()
+    await id.fill('13')
+    await command('Close Project')
+    await page.getByRole('button', { name: 'Save and close', exact: true }).click()
+    await expect(async () => {
+      const data = JSON.parse(readFileSync(join(project, 'devices', 'remote/canopen_1.json'), 'utf8'))
+      expect(data.canopenConfig.nodes.find((n: { name: string }) => n.name === 'io2').nodeId).toBe(13)
+    }).toPass({ timeout: 8000 })
   } finally {
     await quitApp(app, page)
   }

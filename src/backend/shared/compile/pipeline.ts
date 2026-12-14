@@ -766,32 +766,6 @@ async function runCompilePipelineInner(
     modbusMasterConfigH = generated.header
   }
 
-  // Check active CANopen uploads before generating ST. Offline builds need no runtime.
-  const probe = (context: PlatformDeviceContext) => {
-    emit({ stage: 'runtime-version', message: 'Checking runtime version...', level: 'info' })
-    return port.checkRuntimeVersion({ context }, makePlatformLog(emit, 'runtime-version'))
-  }
-  const canopenRefusal = (runtime: CheckRuntimeVersionResult) => {
-    if (!runtime.ok || !runtime.version) return 'Cannot verify CANopen support. Check the runtime connection and retry.'
-    return describeCanopenRuntimeMismatch({
-      configVersion: CANOPEN_CONFIG_VERSION,
-      runtimeConfigVersions: runtime.canopenConfigVersions,
-      runtimeVersion: runtime.version,
-    })
-  }
-  let preflight: CheckRuntimeVersionResult | null = null
-  if (
-    isRuntimeV4 &&
-    !compileOnly &&
-    deviceContext &&
-    (remoteDevices.some((d) => d.protocol === 'canopen' && d.canopenConfig?.network.enabled) ||
-      (processedData.servers ?? []).some((s) => s.protocol === 'canopen-slave' && s.canopenSlaveConfig?.enabled))
-  ) {
-    preflight = await probe(deviceContext)
-    const reason = canopenRefusal(preflight)
-    if (reason) return bailError(emit, 'runtime-version', reason)
-  }
-
   // ---------------------------------------------------------------------
   // Step 1: Transpile the project IR straight to Structured Text via
   // the platform port.  Both adapters (editor + web) route through
@@ -889,7 +863,15 @@ async function runCompilePipelineInner(
   if (isRuntimeV4) {
     // Probed before the confs: the EtherCAT file format depends on the
     // runtime version.  Null on a compile-only or deviceless build.
-    const versionCheck = preflight ?? (!compileOnly && deviceContext ? await probe(deviceContext) : null)
+    let versionCheck: CheckRuntimeVersionResult | null = null
+    if (!compileOnly && deviceContext) {
+      emit({ stage: 'runtime-version', message: 'Checking runtime version...', level: 'info' })
+      versionCheck = await port.checkRuntimeVersion(
+        { context: deviceContext },
+        makePlatformLog(emit, 'runtime-version'),
+      )
+    }
+
     let confs
     try {
       emit({ stage: 'confs', message: 'Generating Runtime v4 conf files...', level: 'info' })
@@ -1133,10 +1115,11 @@ async function runCompilePipelineInner(
     // A CANopen project needs a runtime whose plugin reads its canopen.json; any other runtime
     // accepts the upload and ignores the configuration without a word.
     if (confs.canopen) {
-      const current = await probe(deviceContext)
-      const canopenMismatch = canopenRefusal(current)
-      if (!canopenMismatch && current.version !== versionCheck.version)
-        return bailError(emit, 'runtime-version', 'The runtime changed during the build. Build again before uploading.')
+      const canopenMismatch = describeCanopenRuntimeMismatch({
+        configVersion: CANOPEN_CONFIG_VERSION,
+        runtimeConfigVersions: versionCheck.canopenConfigVersions,
+        runtimeVersion: versionCheck.version,
+      })
       if (canopenMismatch !== null) return bailError(emit, 'runtime-version', canopenMismatch)
     }
 

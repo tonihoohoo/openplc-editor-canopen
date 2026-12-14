@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
+import { canopenHistoryCommand } from '@root/frontend/services/canopen-history'
 import type { OpenPLCStore } from '@root/frontend/store'
 import { createStoreWrapper, createTestStore } from '@root/frontend/store/testing'
 import { getMemoryState } from '@root/frontend/utils/toast'
@@ -146,11 +147,11 @@ describe('CanopenEditor', () => {
     expect(config()?.nodes[0].nodeId).toBe(10)
     expect(config()?.nodes[0].tpdos[0].cobId).toBe(0x18a)
     act(() => {
-      store.getState().snapshotActions.undo(NET)
+      canopenHistoryCommand(store, 'undo')
     })
     expect(config()?.nodes[0].nodeId).toBe(1)
     act(() => {
-      store.getState().snapshotActions.redo(NET)
+      canopenHistoryCommand(store, 'redo')
     })
     expect(config()?.nodes[0].nodeId).toBe(10)
 

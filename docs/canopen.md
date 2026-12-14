@@ -152,12 +152,13 @@ the project remembers are locked too.
 
 ### Editing and saving
 
-A field commits its value when it loses focus or on Enter. **Save File**, **Save Project**, **Save
-As** and the commands that close, open or quit also commit the field that has focus; a
-value the field refuses keeps the field open with the reason, and the command waits until it is
-corrected. Decimal fields read decimal only, so node ID `010` is 10; hexadecimal fields (object
+A field commits its value when it loses focus or on Enter. The first keystroke marks the page
+unsaved, so closing, opening and quitting ask to save the changes as for any other page. **Save
+File**, **Save Project** and **Save As** also commit the field that has focus; a value the field
+refuses keeps the field open with the reason, and nothing is saved until it is corrected. A page
+closed while a field has focus keeps the field's value, like a blur. Decimal fields read decimal only, so node ID `010` is 10; hexadecimal fields (object
 numbers, COB-IDs) still take the device-file syntax. Changes on the network, node and slave pages are
-in the undo history, and **Don't Save** on closing the tab restores the last saved settings. Saving
+in the undo history (Undo first puts back text typed in the focused field), and **Don't Save** on closing the tab restores the last saved settings. Saving
 the project never writes anything to a device. On the Nodes tab, the breadcrumb shows the selected
 node's ID and name, and the network and slave switches say **On** or **Off** next to their label.
 
@@ -887,9 +888,8 @@ runtime's **Change version** dialog lists the runtime fork's releases. How relea
 Before uploading a project with a CANopen device, the editor reads `canopen.configVersions` from the
 runtime's `/api/capabilities`. A runtime without the CANopen plugin, or one that does not read the
 project's `canopen.json` version, is refused with a message naming both versions, because it would
-accept the upload and ignore the CANopen configuration. The check runs before the program is generated,
-and again just before the upload; a runtime that changed in between is refused, and the build is run
-again. Projects without an enabled CANopen network or slave are not checked, and builds without an
+accept the upload and ignore the CANopen configuration. The check uses the runtime version the build
+reads for its other runtime checks and runs with them, just before the upload. Projects without an enabled CANopen network or slave are not checked, and builds without an
 upload never are. A target offers CANopen when its capabilities say `canopen` (the simulator and
 Runtime v4 do), independently of EtherCAT.
 

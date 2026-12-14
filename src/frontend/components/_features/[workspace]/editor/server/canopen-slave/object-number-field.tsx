@@ -65,7 +65,10 @@ const ObjectNumberField = ({ config, object, onPlace }: ObjectNumberFieldProps) 
     setError(null)
     onPlace(parsed.place)
   }
-  const draftRef = useCanopenDraft<HTMLInputElement>(commit)
+  const draftRef = useCanopenDraft<HTMLInputElement>(commit, text.trim() !== value, () => {
+    setText(value)
+    setError(null)
+  })
 
   const choices = open ? slaveGroupChoices(config, object.id) : []
 
