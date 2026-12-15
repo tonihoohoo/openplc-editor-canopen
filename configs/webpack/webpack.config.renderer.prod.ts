@@ -170,6 +170,7 @@ const configuration: webpack.Configuration = {
       },
       isBrowser: false,
       isDevelopment: false,
+      appName: process.env.OPENPLC_APP_NAME,
     }),
 
     new webpack.DefinePlugin({
