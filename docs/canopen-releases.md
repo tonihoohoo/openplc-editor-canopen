@@ -49,7 +49,7 @@ installed upstream OpenPLC Editor. `.github/scripts/canopen_electron_builder.sh`
 the fork's identity on the command line, and `.github/scripts/canopen_create_dmg.sh` (a copy of
 `create_dmg.sh`) makes the disk images; `electron-builder.json`, `assets/installer.nsh` and
 `create_dmg.sh` stay upstream's. The `OPENPLC_APP_NAME` variable of the workflow also names the app in
-the About dialog and the macOS app menu.
+the About dialog, the window title and the macOS app menu.
 
 | | Fork editor | Upstream editor |
 |---|---|---|
