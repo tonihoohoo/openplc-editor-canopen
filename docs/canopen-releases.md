@@ -63,7 +63,7 @@ logs. It is in `%APPDATA%` on Windows, `~/Library/Application Support` on macOS 
 Linux. Both editors can be open at once, and the fork's Windows installer waits only for a running
 fork editor.
 
-Releases up to v4.4.1-canopen.1 were built as `OpenPLC Editor`, with upstream's app id and settings
+Releases up to v4.4.0-canopen.1 were built as `OpenPLC Editor`, with upstream's app id and settings
 folder. Such an install stays after the new one is installed: uninstall it, or install the upstream
 editor over it. To keep its settings, copy them once, with no editor open:
 
