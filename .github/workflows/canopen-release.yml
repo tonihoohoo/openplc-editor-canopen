@@ -13,6 +13,8 @@ on:
       - '.github/workflows/canopen-release.yml'
       - '.github/scripts/canopen_release.py'
       - '.github/scripts/check_dmg.py'
+      - '.github/scripts/canopen_electron_builder.sh'
+      - '.github/scripts/canopen_create_dmg.sh'
   workflow_dispatch:
     inputs:
       notes:
@@ -38,6 +40,8 @@ concurrency:
 
 env:
   NODE_VERSION: '22.x'
+  # Product name of the fork editor: its own app, settings folder and installer, beside upstream's.
+  OPENPLC_APP_NAME: 'OpenPLC Editor (CANopen)'
   DRY_RUN: ${{ inputs.dry_run == true || github.event_name == 'pull_request' }}
 
 jobs:
@@ -72,7 +76,7 @@ jobs:
             --base-file package.json --event "$GITHUB_EVENT_NAME" --ref-name "$GITHUB_REF_NAME" \
             --version "$VERSION_INPUT" --product "OpenPLC Editor" --notes "$NOTES" \
             --about "This fork of the OpenPLC Editor adds a CANopen device type: import a node's EDS, map its PDOs to PLC variables, set start-up SDOs and node options, and watch node status online. Use it with the OpenPLC Runtime (CANopen edition), https://github.com/tonihoohoo/openplc-runtime-canopen. It is not made or supported by the upstream OpenPLC project." \
-            --note "Installing this editor replaces an installed OpenPLC Editor. The installers are not signed: on macOS allow the app once in System Settings, Privacy and Security (Open Anyway); on Windows choose More info, Run anyway. Check a download against SHA256SUMS.txt." \
+            --note "This editor installs as OpenPLC Editor (CANopen), beside an installed upstream OpenPLC Editor, with its own settings. Releases of this fork up to v4.4.0-canopen.1 installed as OpenPLC Editor: uninstall that one, or install the upstream editor over it. Its settings can be copied once: https://github.com/tonihoohoo/openplc-editor-canopen/blob/canopen/docs/canopen-releases.md#installing-beside-the-upstream-editor The installers are not signed: on macOS allow the app once in System Settings, Privacy and Security (Open Anyway); on Windows choose More info, Run anyway. Check a download against SHA256SUMS.txt." \
             --notes-out "$RUNNER_TEMP/release-notes.md"
           cat "$RUNNER_TEMP/release-notes.md"
 
@@ -114,7 +118,8 @@ jobs:
             runner: windows-2022
             cache: Windows-arm64
           - name: linux-x64
-            runner: ubuntu-22.04
+            # Electron 45 headers need a newer GCC than 22.04's to rebuild native modules (cpu-features).
+            runner: ubuntu-24.04
             cache: Linux-x64
           - name: linux-arm64
             runner: ubuntu-24.04-arm
@@ -168,23 +173,22 @@ jobs:
           CI: 'false'
           ARCH: ${{ endsWith(matrix.name, 'arm64') && 'arm64' || 'x64' }}
         run: |
-          npx electron-builder --mac --"$ARCH" --publish never
+          .github/scripts/canopen_electron_builder.sh --mac --"$ARCH"
           # electron-builder.json builds both architectures. Both jobs uploading both images made
           # the publish job write each image twice at once, which damaged it, so each job keeps its own.
           if [ "$ARCH" = arm64 ]; then rm -rf release/build/mac; else rm -rf release/build/mac-arm64; fi
-          for app in release/build/mac*/"OpenPLC Editor.app"; do
+          for app in release/build/mac*/"$OPENPLC_APP_NAME.app"; do
             codesign --force --deep --sign - "$app"
             codesign --verify --deep --strict "$app"
           done
           brew install create-dmg
-          chmod +x ./create_dmg.sh
           # Verified, and rebuilt up to three times if damaged.
           for attempt in 1 2 3; do
-            rm -f OpenPLC_Editor_*.dmg
-            ./create_dmg.sh "$VERSION"
+            rm -f OpenPLC_Editor_CANopen_*.dmg
+            .github/scripts/canopen_create_dmg.sh "$VERSION"
             sync
             ok=true
-            for dmg in OpenPLC_Editor_*.dmg; do
+            for dmg in OpenPLC_Editor_CANopen_*.dmg; do
               hdiutil verify "$dmg" || ok=false
               python3 .github/scripts/check_dmg.py "$dmg" || ok=false
             done
@@ -192,8 +196,8 @@ jobs:
             echo "::warning::damaged disk image on attempt $attempt"
             if [ "$attempt" = 3 ]; then exit 1; fi
           done
-          [ "$(ls OpenPLC_Editor_*.dmg | wc -l)" -eq 1 ] || { echo "::error::expected one disk image"; exit 1; }
-          mkdir -p out && mv OpenPLC_Editor_*.dmg out/
+          [ "$(ls OpenPLC_Editor_CANopen_*.dmg | wc -l)" -eq 1 ] || { echo "::error::expected one disk image"; exit 1; }
+          mkdir -p out && mv OpenPLC_Editor_CANopen_*.dmg out/
 
       - name: Package (Windows)
         if: startsWith(matrix.name, 'windows')
@@ -201,10 +205,10 @@ jobs:
           CI: 'true'
         run: |
           if [ "${{ matrix.name }}" = windows-arm64 ]; then
-            npx electron-builder --win --arm64 --publish never
+            .github/scripts/canopen_electron_builder.sh --win --arm64
             for f in release/build/*.exe; do mv "$f" "${f%.exe}-ARM64.exe"; done
           else
-            npx electron-builder --win --x64 --publish never
+            .github/scripts/canopen_electron_builder.sh --win --x64
           fi
           mkdir -p out && mv release/build/*.exe out/
 
@@ -214,10 +218,10 @@ jobs:
           CI: 'true'
         run: |
           if [ "${{ matrix.name }}" = linux-arm64 ]; then
-            npx electron-builder --linux AppImage --arm64 --publish never
+            .github/scripts/canopen_electron_builder.sh --linux AppImage --arm64
             for f in release/build/*.AppImage; do mv "$f" "${f%.AppImage}-ARM64.AppImage"; done
           else
-            npx electron-builder --linux AppImage --x64 --publish never
+            .github/scripts/canopen_electron_builder.sh --linux AppImage --x64
           fi
           mkdir -p out && mv release/build/*.AppImage out/
 
@@ -258,7 +262,7 @@ jobs:
           ls -l
           # Editors 4.1.0 to 4.3.2 would install a latest*.yml without asking.
           if ls latest*.yml >/dev/null 2>&1; then echo "::error::latest*.yml must never be published"; exit 1; fi
-          for pattern in '*-ARM.dmg' '*.dmg' '*-ARM64.exe' '*.exe' '*-ARM64.AppImage' '*.AppImage'; do
+          for pattern in 'OpenPLC_Editor_CANopen_*-ARM.dmg' 'OpenPLC_Editor_CANopen_*.dmg' 'OpenPLC_Editor_CANopen_*-ARM64.exe' 'OpenPLC_Editor_CANopen_*.exe' 'OpenPLC_Editor_CANopen_*-ARM64.AppImage' 'OpenPLC_Editor_CANopen_*.AppImage'; do
             compgen -G "$pattern" >/dev/null || { echo "::error::no installer matches $pattern"; exit 1; }
           done
           [ "$(ls | wc -l)" -eq 6 ] || { echo "::error::expected six installers"; exit 1; }
@@ -283,6 +287,6 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "OpenPLC Editor $VERSION (CANopen fork)" \
+            --title "$OPENPLC_APP_NAME $VERSION" \
             --notes-file "$RUNNER_TEMP/release-notes.md" \
             "$RUNNER_TEMP"/installers/* "$RUNNER_TEMP/SHA256SUMS.txt"
